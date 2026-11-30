@@ -63,7 +63,7 @@ in
         # Send the dedicated User0 prefix from the tmux profile.
         keybind = optional config.programs.tmux.enable "ctrl+alt+shift+super+b=csi:9001~";
 
-        shell-integration-features = "no-cursor,ssh-env,ssh-terminfo,sudo,title";
+        shell-integration-features = "no-cursor,ssh-env,no-ssh-terminfo,sudo,title";
         theme = "Modus Operandi Tinted";
       };
     };
