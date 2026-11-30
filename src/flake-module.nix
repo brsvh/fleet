@@ -33,6 +33,7 @@ let
 
   inherit (lib)
     attrValues
+    mkIf
     pipe
     removeAttrs
     ;
@@ -59,22 +60,40 @@ let
     removeExtension
   ];
 
-  bingshanUser = {
-    imports = [
-      fleet.bingshan.user
-    ];
+  bingshanUser =
+    {
+      config,
+      ...
+    }:
+    {
+      imports = [
+        fleet.bingshan.user
+      ];
 
-    users = {
+      systemd = {
+        services = {
+          home-manager-bingshan =
+            mkIf config.services.gvfs.enable
+              {
+                environment = {
+                  # Keep boot-time activation from starting session-scoped GVFS.
+                  GIO_USE_VFS = "local";
+                };
+              };
+        };
+      };
+
       users = {
-        bingshan = {
-          extraGroups = [
-            "kvm"
-            "libvirtd"
-          ];
+        users = {
+          bingshan = {
+            extraGroups = [
+              "kvm"
+              "libvirtd"
+            ];
+          };
         };
       };
     };
-  };
 
   profilesToList =
     profiles:
