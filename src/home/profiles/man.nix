@@ -9,7 +9,7 @@ let
   inherit (lib)
     hiPrio
     mkDefault
-    mkForce
+    removePrefix
     ;
 
   inherit (pkgs)
@@ -25,6 +25,8 @@ let
     writeShellScriptBin name ''
       exec ${bubblewrap}/bin/bwrap \
         --dev-bind / / \
+        --overlay-src "$HOME" \
+        --tmp-overlay "$HOME" \
         --ro-bind "${manpath}" "$HOME/.manpath" \
         "${man-db}/bin/${name}" "$@"
     '';
@@ -37,7 +39,7 @@ in
   home = {
     file = {
       ".manpath" = {
-        enable = mkForce false;
+        target = removePrefix "${config.home.homeDirectory}/" manpath;
       };
     };
 
