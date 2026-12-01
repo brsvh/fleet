@@ -108,20 +108,33 @@ in
         set -s set-clipboard external
         set -ag update-environment ' COLORTERM'
 
-        # Start new work in the active pane's directory.
-        bind -N "New window in the current directory" c new-window -c "#{pane_current_path}"
-        bind -N "Split left and right" % split-window -h -c "#{pane_current_path}"
-        bind -N "Split top and bottom" '"' split-window -v -c "#{pane_current_path}"
-        bind -N "Split left and right" '|' split-window -h -c "#{pane_current_path}"
-        bind -N "Split top and bottom" - split-window -v -c "#{pane_current_path}"
-        bind -N "Open a floating shell" '*' new-pane -A -x 80% -y 70% -X 10% -Y 15% -T shell -c "#{pane_current_path}"
+        # Pane management (Emacs C-x 0/1/2/3).
+        bind -N "Kill current pane" 0 kill-pane
+        bind -N "Kill other panes" 1 kill-pane -a
+        bind -N "Split top and bottom" 2 split-window -v -c "#{pane_current_path}"
+        bind -N "Split left and right" 3 split-window -h -c "#{pane_current_path}"
 
+        # Window and session management (Emacs C-x b/k).
+        bind -N "New window in the current directory" c new-window -c "#{pane_current_path}"
+        bind -N "Find a window" b switch-mode -Zw
+        bind -N "Find a session" B switch-mode -Zs
         bind -N "Find a window" Tab switch-mode -Zw
         bind -N "Find a session" BTab switch-mode -Zs
-        bind -r -N "Resize pane left" S-Left resize-pane -L 5
-        bind -r -N "Resize pane right" S-Right resize-pane -R 5
-        bind -r -N "Resize pane up" S-Up resize-pane -U 5
-        bind -r -N "Resize pane down" S-Down resize-pane -D 5
+        bind -N "Kill current window" k confirm-before -p "kill-window #W? (y/n)" kill-window
+        bind -N "Open a floating shell" '*' new-pane -A -x 80% -y 70% -X 10% -Y 15% -T shell -c "#{pane_current_path}"
+
+        # Command prompt and abort (Emacs M-x / C-g).
+        bind -N "Command prompt" M-x command-prompt
+        bind -N "Abort prefix" C-g display-message -d 1 ""
+
+        # Pane resizing (avoiding Emacs windmove S-Arrow keys).
+        bind -r -N "Shrink pane left" '{' resize-pane -L 5
+        bind -r -N "Enlarge pane right" '}' resize-pane -R 5
+        bind -r -N "Enlarge pane up" '^' resize-pane -U 5
+        bind -r -N "Shrink pane down" 'v' resize-pane -D 5
+
+        # Clear selection first on C-g in copy-mode before exiting.
+        bind -T copy-mode C-g if -F '#{selection_present}' 'send -X clear-selection' 'send -X cancel'
 
         # Retain failed tool output until a key is pressed.
         setw -g remain-on-exit failed-key
