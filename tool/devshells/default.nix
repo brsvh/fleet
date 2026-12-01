@@ -18,6 +18,7 @@ let
   inherit (lib)
     baseNameOf
     concatStringsSep
+    escapeShellArg
     getExe
     makeBinPath
     map
@@ -32,6 +33,7 @@ let
   inherit (pkgs)
     mdformat
     writeText
+    writeShellScript
     ;
 
   inherit (pkgs.formats)
@@ -101,6 +103,12 @@ rec {
           lineWidth = 80;
         };
 
+        css = {
+          parser = {
+            tailwindDirectives = true;
+          };
+        };
+
         javascript = {
           formatter = {
             arrowParentheses = "always";
@@ -147,7 +155,7 @@ rec {
           tab_width = 2;
         };
 
-        "*.{js,mjs,cjs}" = {
+        "*.{css,cjs,js,jsx,mjs}" = {
           indent_size = 2;
           indent_style = "space";
           max_line_length = 80;
@@ -392,62 +400,78 @@ rec {
 
     treefmt = rec {
       data = {
-        formatter = {
-          biome = {
-            command = "biome";
+        formatter =
+          let
+            biomeScript = writeShellScript "format-with-biome" ''
+              set -euo pipefail
+              config="$(
+                ${pkgs.coreutils}/bin/realpath \
+                  --relative-to="$PWD" \
+                  ${escapeShellArg (
+                    toString (files.biome.generator files.biome.data)
+                  )}
+              )"
+              exec ${getExe pkgs.biome} format --write \
+                --config-path="$config" "$@"
+            '';
 
-            includes = [
+            formatWithBiome = includes: {
+              inherit includes;
+
+              command = biomeScript;
+            };
+          in
+          {
+            css = formatWithBiome [
+              "*.css"
+            ];
+
+            javascript = formatWithBiome [
               "*.cjs"
               "*.js"
+              "*.jsx"
               "*.mjs"
             ];
 
-            options = [
-              "format"
-              "--write"
-              "--config-path=${files.biome.generator files.biome.data}"
-            ];
+            emacs-lisp = {
+              command = "elfmt";
+
+              includes = [
+                "*.el"
+              ];
+            };
+
+            markdown = {
+              command = "mdformat";
+
+              excludes = [
+                ".codex/**/*.md"
+              ];
+
+              includes = [
+                "*.md"
+              ];
+
+              options = [
+                "--extensions=frontmatter"
+                "--extensions=gfm"
+                "--number"
+                "--wrap=80"
+              ];
+            };
+
+            nix = {
+              command = "nixfmt";
+
+              includes = [
+                "*.nix"
+              ];
+
+              options = [
+                "--width=50"
+              ];
+            };
           };
-
-          emacs-lisp = {
-            command = "elfmt";
-
-            includes = [
-              "*.el"
-            ];
-          };
-
-          markdown = {
-            command = "mdformat";
-
-            excludes = [
-              ".codex/**/*.md"
-            ];
-
-            includes = [
-              "*.md"
-            ];
-
-            options = [
-              "--extensions=frontmatter"
-              "--extensions=gfm"
-              "--number"
-              "--wrap=80"
-            ];
-          };
-
-          nix = {
-            command = "nixfmt";
-
-            includes = [
-              "*.nix"
-            ];
-
-            options = [
-              "--width=50"
-            ];
-          };
-        };
       };
 
       deps = [
