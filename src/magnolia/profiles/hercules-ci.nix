@@ -1,17 +1,10 @@
 {
   config,
-  lib,
   pkgs,
   system,
   ...
 }:
 let
-  inherit (lib)
-    mkForce
-    ;
-
-  pagesDirectory = "${config.services.hercules-ci-agent.settings.baseDirectory}/chinese-fonts-overlay-pages";
-
   publicKey = "magnolia.tail.bingshan.org-1:VDtUX3qdn2o0sknJSDf0abndR7RwqnyNU4V4GKKJZpQ=";
 
   sshKey =
@@ -25,7 +18,6 @@ in
   nix = {
     settings = {
       extra-system-features = [
-        "chinese-fonts-overlay-pages"
         "deploy"
       ];
     };
@@ -71,38 +63,14 @@ in
           config.sops.secrets.hercules-ci-cluster-join-token.path;
         concurrentTasks = 2;
 
-        effectMountables = {
-          chinese-fonts-overlay-pages = {
-            condition = {
-              and = [
-                { isOwner = "brsvh"; }
-                { isRepo = "chinese-fonts-overlay"; }
-                { isBranch = "main"; }
-              ];
-            };
-
-            readOnly = false;
-            source = pagesDirectory;
-          };
-        };
-
         nixSettings = {
           cores = "8";
-          extra-substituters = "https://magnolia.tail.bingshan.org?priority=30";
-          extra-trusted-public-keys = publicKey;
           max-jobs = "2";
         };
 
         secretsJsonPath =
           config.sops.secrets.hercules-ci-effects-secrets.path;
       };
-
-      # Agent 0.10.10 cannot decode compound mount conditions from TOML tables.
-      tomlFile = mkForce (
-        (pkgs.formats.json { }).generate
-          "hercules-ci-agent.json"
-          config.services.hercules-ci-agent.settings
-      );
     };
   };
 
@@ -157,12 +125,6 @@ in
           "tailscaled.service"
         ];
       };
-    };
-
-    tmpfiles = {
-      rules = [
-        "d ${pagesDirectory} 0700 hercules-ci-agent hercules-ci-agent -"
-      ];
     };
   };
 }
