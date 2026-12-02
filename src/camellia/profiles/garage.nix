@@ -10,7 +10,6 @@ let
     secrets
     ;
 
-  pagesBucket = "chinese-fonts-overlay-pages";
   previewsBucket = "chinese-fonts-overlay-previews";
   webfontsBucket = "chinese-fonts-overlay-webfonts";
 in
@@ -31,15 +30,6 @@ in
 
       provision = {
         buckets = {
-          ${pagesBucket} = {
-            keys = {
-              pages-reader = false;
-              pages-writer = true;
-            };
-
-            maximumSize = 2147483648;
-          };
-
           ${previewsBucket} = {
             keys = {
               previews-writer = true;
@@ -75,16 +65,6 @@ in
               secrets."nextcloud/s3-secret-key".path;
           };
 
-          pages-reader = {
-            id = "GK31e4112f2e0d1388165df6f3";
-            secretFile = secrets."garage/pages-reader".path;
-          };
-
-          pages-writer = {
-            id = "GKe25af8c7d4e8d1115e0ea42e";
-            secretFile = secrets."garage/pages-writer".path;
-          };
-
           previews-writer = {
             id = "GKaa3afd6a425450c529e726e4";
             secretFile =
@@ -112,18 +92,6 @@ in
 
   sops = {
     secrets = {
-      "garage/pages-reader" = {
-        restartUnits = [
-          "garage-configure.service"
-        ];
-      };
-
-      "garage/pages-writer" = {
-        restartUnits = [
-          "garage-configure.service"
-        ];
-      };
-
       "garage/previews-writer" = {
         restartUnits = [
           "garage-configure.service"
@@ -171,7 +139,7 @@ in
         ];
 
         script = ''
-          for bucket in ${pagesBucket} ${previewsBucket} ${webfontsBucket}; do
+          for bucket in ${previewsBucket} ${webfontsBucket}; do
             ${config.services.garage.package}/bin/garage \
               --rpc-secret-file "$CREDENTIALS_DIRECTORY/rpc-secret" \
               bucket cleanup-incomplete-uploads --older-than 1d "$bucket"
