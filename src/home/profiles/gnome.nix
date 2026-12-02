@@ -1,15 +1,52 @@
 {
   config,
   home,
+  inputs,
   lib,
+  osConfig ? null,
   pkgs,
   ...
 }:
 let
+  inherit (inputs.home-manager.lib.hm.gvariant)
+    mkTuple
+    ;
+
   inherit (lib)
+    elemAt
+    filter
+    genList
+    length
     map
     mkDefault
+    mkIf
+    optionalString
+    splitString
     ;
+
+  xkb = osConfig.services.xserver.xkb;
+  layouts = splitString "," xkb.layout;
+  variants = splitString "," xkb.variant;
+
+  sources = genList (
+    index:
+    let
+      layout = elemAt layouts index;
+
+      variant =
+        if index < length variants then
+          elemAt variants index
+        else
+          "";
+    in
+    mkTuple [
+      "xkb"
+      (
+        layout
+        + optionalString (variant != "") "+${variant}"
+      )
+    ]
+  ) (length layouts);
 in
 {
   imports = [
@@ -19,6 +56,18 @@ in
 
   dconf = {
     settings = {
+      "org/gnome/desktop/input-sources" =
+        mkIf (osConfig != null)
+          {
+            inherit
+              sources
+              ;
+
+            xkb-options = filter (option: option != "") (
+              splitString "," xkb.options
+            );
+          };
+
       "org/gnome/mutter" = {
         dynamic-workspaces = true;
         edge-tiling = true;
