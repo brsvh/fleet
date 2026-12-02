@@ -82,10 +82,10 @@ in
               return = "404";
             };
 
-            "~ ^/chinese-fonts-overlay-(?:pages|previews|webfonts)(?:/|$)" =
+            "~ ^/chinese-fonts-overlay-(?:previews|webfonts)(?:/|$)" =
               {
                 extraConfig = ''
-                  if ($request_uri !~ "^/chinese-fonts-overlay-(?:pages|previews|webfonts)(?:/|\?|$)") {
+                  if ($request_uri !~ "^/chinese-fonts-overlay-(?:previews|webfonts)(?:/|\?|$)") {
                     return 404;
                   }
                   client_max_body_size 1000m;
