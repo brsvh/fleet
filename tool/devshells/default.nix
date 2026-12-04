@@ -348,7 +348,7 @@ rec {
                 }
               ];
 
-              path_regex = "^src/bingshan/etc/(sops\\.yaml|fonts/.*\\.(otf|ttf)\\.sops)$";
+              path_regex = "^src/bingshan/etc/(sops\\.yaml|fonts/.*\\.(otf|ttf)\\.sops|waywallen/.*\\.sops)$";
             }
             {
               key_groups = [
