@@ -95,7 +95,7 @@ in
       escapeTime = 10;
 
       extraConfig = ''
-        # Match Ghostty's Hyper+b mapping.
+        # Match Ghostty's Hyper+x mapping.
         set -s user-keys[0] "\e[9001~"
         bind -N "Send the prefix to a nested session" User0 send-keys -l "\e[9001~"
 
