@@ -9,17 +9,17 @@ let
     mapAttrs
     ;
 
-  # Subsets of the Modus tinted palettes.
+  # Subsets of the standard Modus palettes.
   palettes = {
     dark = {
-      bg-active = "#484d67";
-      bg-dim = "#1d2235";
-      bg-highlight = "#303a6f";
-      bg-main = "#0d0e1c";
-      bg-popup = "#14162c";
-      bg-region = "#555a66";
+      bg-active = "#505050";
+      bg-dim = "#1e1e1e";
+      bg-highlight = "#2f3849";
+      bg-main = "#000000";
+      bg-popup = "#0c0c0c";
+      bg-region = "#5a5a5a";
       blue = "#2fafff";
-      border = "#61647a";
+      border = "#646464";
       cyan = "#00d3d0";
       fg-dim = "#989898";
       fg-main = "#ffffff";
@@ -30,21 +30,21 @@ let
     };
 
     light = {
-      bg-active = "#cab9b2";
-      bg-dim = "#efe9dd";
-      bg-highlight = "#f1d5d0";
-      bg-main = "#fbf7f0";
-      bg-popup = "#f6eddd";
-      bg-region = "#c2bcb5";
+      bg-active = "#c8c8c8";
+      bg-dim = "#f2f2f2";
+      bg-highlight = "#dae5ec";
+      bg-main = "#ffffff";
+      bg-popup = "#f3f3f3";
+      bg-region = "#bdbdbd";
       blue = "#0031a9";
-      border = "#9f9690";
-      cyan = "#00598b";
+      border = "#9f9f9f";
+      cyan = "#005e8b";
       fg-dim = "#595959";
       fg-main = "#000000";
-      green = "#006300";
+      green = "#006800";
       magenta = "#721045";
       red = "#a60000";
-      yellow = "#6d5000";
+      yellow = "#6f5500";
     };
   };
 
@@ -180,7 +180,7 @@ in
           source-file ${themes.light}
         }
 
-        # Keep modus-operandi-tinted as the startup theme.
+        # Keep modus-operandi as the startup theme.
         source-file ${themes.light}
       '';
 
