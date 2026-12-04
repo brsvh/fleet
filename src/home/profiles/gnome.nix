@@ -52,6 +52,7 @@ in
   imports = [
     home.profiles.gtk
     home.profiles.qt
+    home.profiles.waywallen
   ];
 
   dconf = {
@@ -122,6 +123,10 @@ in
         {
           id = "kimpanel@kde.org";
           package = kimpanel;
+        }
+        {
+          id = "org.waywallen.gnome@waywallen.io";
+          package = waywallen;
         }
         {
           id = "user-theme@gnome-shell-extensions.gcampax.github.com";
