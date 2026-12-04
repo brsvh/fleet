@@ -1,48 +1,21 @@
 {
+  home,
   lib,
-  pkgs,
   ...
 }:
 let
   inherit (lib)
-    getExe
+    mkDefault
     ;
 in
 {
-  home = {
-    packages = with pkgs; [
-      waywallen
-    ];
-  };
+  imports = [
+    home.modules.waywallen
+  ];
 
-  systemd = {
-    user = {
-      services = {
-        waywallen = {
-          Install = {
-            WantedBy = [
-              "graphical-session.target"
-            ];
-          };
-
-          Service = {
-            ExecStart = "${getExe pkgs.waywallen} --no-ui";
-            Restart = "on-failure";
-          };
-
-          Unit = {
-            After = [
-              "graphical-session.target"
-            ];
-
-            Description = "Waywallen wallpaper manager";
-
-            PartOf = [
-              "graphical-session.target"
-            ];
-          };
-        };
-      };
+  services = {
+    waywallen = {
+      enable = mkDefault true;
     };
   };
 }
