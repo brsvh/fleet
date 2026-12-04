@@ -1,5 +1,4 @@
 {
-  config,
   home,
   inputs,
   lib,
@@ -17,7 +16,6 @@ let
     filter
     genList
     length
-    map
     mkDefault
     mkIf
     optionalString
@@ -79,18 +77,6 @@ in
         ];
       };
 
-      "org/gnome/shell" = {
-        disable-user-extensions = false;
-
-        enabled-extensions = map (
-          extension:
-          if extension ? id then
-            extension.id
-          else
-            extension.extensionUuid
-        ) config.programs.gnome-shell.extensions;
-      };
-
       "org/gnome/shell/app-switcher" = {
         current-workspace-only = true;
       };
@@ -111,6 +97,8 @@ in
 
   programs = {
     gnome-shell = {
+      enable = mkDefault true;
+
       extensions = with pkgs.gnomeExtensions; [
         {
           id = "add-username-toppanel@brendaw.com";
