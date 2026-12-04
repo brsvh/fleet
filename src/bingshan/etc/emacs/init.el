@@ -3455,6 +3455,49 @@
   ;; from `.editorconfig' files.
   (bs-after-startup-early-hook . editorconfig-mode))
 
+(use-package emacs
+  :init
+  ;; Translate the QMK-style Hyper chord emitted by `keyd'
+  ;; (`Ctrl+Alt+Shift+Super') into native Emacs `H-' key events.
+  (dolist (char (number-sequence ?a ?z))
+    (keymap-set key-translation-map
+                (format "C-M-S-s-%c" char)
+                (key-parse (format "H-%c" char))))
+
+  (dolist (pair '(("!" . "1") ("@" . "2") ("#" . "3") ("$" . "4")
+                  ("%" . "5") ("^" . "6") ("&" . "7") ("*" . "8")
+                  ("(" . "9") (")" . "0") ("_" . "-") ("+" . "=")
+                  ("~" . "`") ("{" . "[") ("}" . "]") ("|" . "\\")
+                  (":" . ";") ("\"" . "'") ("<" . ",") (">" . ".")
+                  ("?" . "/")))
+    (let ((target (key-parse (concat "H-" (cdr pair)))))
+      ;; GUI frames consume Shift into the shifted keysym, while
+      ;; terminals using enhanced keyboard protocols may retain Shift
+      ;; on the unshifted base key.
+      (keymap-set key-translation-map
+                  (concat "C-M-s-" (car pair))
+                  target)
+      (keymap-set key-translation-map
+                  (concat "C-M-S-s-" (cdr pair))
+                  target)))
+
+  (dolist (key '("SPC" "<return>" "<backspace>" "<delete>" "<escape>"
+                 "<left>" "<right>" "<up>" "<down>"
+                 "<home>" "<end>" "<prior>" "<next>" "<insert>"
+                 "<f1>" "<f2>" "<f3>" "<f4>" "<f5>" "<f6>"
+                 "<f7>" "<f8>" "<f9>" "<f10>" "<f11>" "<f12>"))
+    (keymap-set key-translation-map
+                (concat "C-M-S-s-" key)
+                (key-parse (concat "H-" key))))
+
+  (dolist (from '("C-M-S-s-<tab>"
+                  "C-M-S-s-<iso-lefttab>"
+                  "C-M-s-<backtab>"))
+    (keymap-set key-translation-map from (key-parse "H-<tab>")))
+
+  :demand t
+  :no-require t)
+
 (use-package modus-themes
   :commands (modus-themes-select)
 
