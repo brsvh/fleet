@@ -15,6 +15,7 @@ let
     emacs-overlay
     emacs-proofread
     emacs-tessera
+    gnome-shell-theme-modus
     infix
     llm-agents
     nixpkgs
@@ -178,6 +179,7 @@ in
             emacs-overlay.overlays.default
             emacs-proofread.overlays.default
             emacs-tessera.overlays.default
+            gnome-shell-theme-modus.overlays.default
             infix.overlays.default
             infix.overlays.emacs-packages
             llm-agents.overlays.shared-nixpkgs
@@ -354,6 +356,7 @@ in
             emacs-overlay.overlays.default
             emacs-proofread.overlays.default
             emacs-tessera.overlays.default
+            gnome-shell-theme-modus.overlays.default
             infix.overlays.default
             infix.overlays.emacs-packages
             llm-agents.overlays.shared-nixpkgs
