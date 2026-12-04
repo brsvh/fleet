@@ -3512,8 +3512,8 @@
   (modus-themes-italic-constructs t)
 
   ;; Themes we used.
-  (modus-themes-to-toggle '(modus-operandi-tinted
-                            modus-vivendi-tinted))
+  (modus-themes-to-toggle '(modus-operandi
+                            modus-vivendi))
 
   ;; Use `fixed-pitch' face for `org' tables and code blocks.
   (modus-themes-mixed-fonts t)
@@ -3545,10 +3545,10 @@
    .
    (lambda ()
      ;; Enable the first theme we used, if not set, fallback to
-     ;; `modus-operandi-tinted'.
+     ;; `modus-operandi'.
      (require 'modus-themes)
      (modus-themes-select (or (car modus-themes-to-toggle)
-                              'modus-operandi-tinted)))))
+                              'modus-operandi)))))
 
 (use-package pass
   :commands (pass)
