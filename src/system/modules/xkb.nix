@@ -5,20 +5,16 @@
 }:
 let
   inherit (lib)
-    concatStringsSep
     elemAt
     filter
     genAttrs
     genList
     length
-    mapAttrsToList
     mkDefault
     mkIf
     mkMerge
-    mkOption
     optionalString
     splitString
-    types
     ;
 
   inherit (lib.generators)
@@ -32,14 +28,6 @@ let
   inherit (config.services.xserver)
     xkb
     ;
-
-  extraOptionRules = mapAttrsToList (
-    name: _: "  custom:${name} = +custom(${name})"
-  ) xkb.extraOptions;
-
-  extraOptionSymbols = mapAttrsToList (
-    _: symbols: symbols
-  ) xkb.extraOptions;
 
   layouts = splitString "," xkb.layout;
   variants = splitString "," xkb.variant;
@@ -65,25 +53,6 @@ let
   ) (length layouts);
 in
 {
-  options = {
-    services = {
-      xserver = {
-        xkb = {
-          extraOptions = mkOption {
-            default = { };
-
-            description = ''
-              Custom XKB option symbol definitions installed under /etc/xkb
-              and exposed via custom:<name> rules.
-            '';
-
-            type = with types; attrsOf lines;
-          };
-        };
-      };
-    };
-  };
-
   config = mkMerge [
     {
       console = {
@@ -99,24 +68,6 @@ in
         };
       };
     }
-    (mkIf (xkb.extraOptions != { }) {
-      environment = {
-        etc = {
-          "xkb/rules/evdev" = {
-            text = ''
-              ! include %S/evdev
-
-              ! option = symbols
-              ${concatStringsSep "\n" extraOptionRules}
-            '';
-          };
-
-          "xkb/symbols/custom" = {
-            text = concatStringsSep "\n" extraOptionSymbols;
-          };
-        };
-      };
-    })
     (mkIf
       config.services.desktopManager.plasma6.enable
       {
