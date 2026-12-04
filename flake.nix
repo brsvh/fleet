@@ -211,6 +211,20 @@
       url = "git+https://github.com/numtide/flake-utils.git?ref=main";
     };
 
+    gnome-shell-theme-modus = {
+      inputs = {
+        flake-parts = {
+          follows = "flake-parts";
+        };
+
+        nixpkgs = {
+          follows = "nixpkgs";
+        };
+      };
+
+      url = "git+https://github.com/modus-gnome/gnome-shell-theme-modus.git?ref=main";
+    };
+
     hercules-ci-effects = {
       inputs = {
         flake-parts = {

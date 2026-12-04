@@ -385,6 +385,30 @@
         "url": "https://github.com/numtide/flake-utils.git"
       }
     },
+    "gnome-shell-theme-modus": {
+      "inputs": {
+        "flake-parts": [
+          "flake-parts"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796381435,
+        "narHash": "sha256-Uzuot/hxAhlnsMjUgsutn2KnFBK3sFZV0w2bX1hfRhE=",
+        "ref": "main",
+        "rev": "fd7c5bf499866e0ea9b0ab0fb828d3db84968c2d",
+        "revCount": 10,
+        "type": "git",
+        "url": "https://github.com/modus-gnome/gnome-shell-theme-modus.git"
+      },
+      "original": {
+        "ref": "main",
+        "type": "git",
+        "url": "https://github.com/modus-gnome/gnome-shell-theme-modus.git"
+      }
+    },
     "hercules-ci-effects": {
       "inputs": {
         "flake-parts": [
@@ -663,6 +687,7 @@
         "flake-compat": "flake-compat",
         "flake-parts": "flake-parts",
         "flake-utils": "flake-utils",
+        "gnome-shell-theme-modus": "gnome-shell-theme-modus",
         "hercules-ci-effects": "hercules-ci-effects",
         "home-manager": "home-manager",
         "import-tree": "import-tree",
