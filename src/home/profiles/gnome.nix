@@ -109,8 +109,20 @@ in
           package = appindicator;
         }
         {
+          id = "blur-my-shell@aunetx";
+          package = blur-my-shell;
+        }
+        {
+          id = "CoverflowAltTab@palatis.blogspot.com";
+          package = coverflow-alt-tab;
+        }
+        {
           id = "kimpanel@kde.org";
           package = kimpanel;
+        }
+        {
+          id = "nightthemeswitcher@romainvigier.fr";
+          package = night-theme-switcher;
         }
         {
           id = "org.waywallen.gnome@waywallen.io";
