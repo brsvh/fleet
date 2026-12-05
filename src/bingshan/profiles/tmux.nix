@@ -174,6 +174,8 @@ in
 
         set -s command-alias[theme-light] 'theme-light=source-file ${themes.light}'
         set -s command-alias[theme-dark] 'theme-dark=source-file ${themes.dark}'
+        set-hook -g client-light-theme 'source-file ${themes.light}'
+        set-hook -g client-dark-theme 'source-file ${themes.dark}'
         bind -N "Toggle light and dark themes" T if -F '#{==:#{theme},light}' {
           source-file ${themes.dark}
         } {
