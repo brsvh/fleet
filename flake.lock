@@ -611,11 +611,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796447398,
-        "narHash": "sha256-+3V2cJVNUBkkkQdaWRjpUCSfKNgB5q4TWpojWqQI0JM=",
+        "lastModified": 1796464546,
+        "narHash": "sha256-DXrdnuHKvl3/QfSUNkjl8jhS/W+vSFplclu/XlL+MFo=",
         "ref": "main",
-        "rev": "5241cae20979c4250802be67558e05573b1549db",
-        "revCount": 7,
+        "rev": "46a62771db9f9cfe3a18cffc79f9f27207e73854",
+        "revCount": 10,
         "type": "git",
         "url": "https://github.com/modus-desktop/modus-gtk-theme.git"
       },
