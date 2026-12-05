@@ -9,15 +9,74 @@
 }:
 let
   inherit (inputs.home-manager.lib.hm.gvariant)
+    mkArray
+    mkDictionaryEntry
+    mkTuple
     mkUint32
+    mkVariant
+    type
     ;
 
   inherit (lib)
     head
+    mapAttrsToList
+    optionalAttrs
     toString
     ;
 
+  dictEntryType = type.dictionaryEntryOf [
+    type.string
+    type.variant
+  ];
+
   fonts = config.fonts.fontconfig.defaultFonts;
+
+  mkEffect =
+    effect:
+    mkVariant (
+      mkVariantDict (
+        {
+          inherit (effect) id type;
+        }
+        // optionalAttrs (effect ? params) {
+          params = mkVariantDict effect.params;
+        }
+      )
+    );
+
+  mkPipelines =
+    pipelines:
+    mkArray
+      (type.dictionaryEntryOf [
+        type.string
+        (type.arrayOf dictEntryType)
+      ])
+      (
+        mapAttrsToList (
+          id: pipeline:
+          mkDictionaryEntry [
+            id
+            (mkVariantDict {
+              effects = mkArray type.variant (
+                map mkEffect pipeline.effects
+              );
+              inherit (pipeline) name;
+            })
+          ]
+        ) pipelines
+      );
+
+  mkVariantDict =
+    attrs:
+    mkArray dictEntryType (
+      mapAttrsToList (
+        name: value:
+        mkDictionaryEntry [
+          name
+          (mkVariant value)
+        ]
+      ) attrs
+    );
 in
 {
   imports = [
@@ -45,16 +104,84 @@ in
         sleep-inactive-ac-type = "nothing";
       };
 
+      "org/gnome/shell/extensions/blur-my-shell" = {
+        pipelines = mkPipelines {
+          pipeline_clear = {
+            effects = [
+              {
+                id = "effect_clear_blur";
+                params = {
+                  brightness = 1.0;
+                  unscaled_radius = 30;
+                };
+                type = "dual_kawase_blur";
+              }
+            ];
+            name = "Clear";
+          };
+
+          pipeline_default = {
+            effects = [
+              {
+                id = "effect_000000000000";
+                params = {
+                  brightness = 0.6;
+                  unscaled_radius = 30;
+                };
+                type = "dual_kawase_blur";
+              }
+            ];
+            name = "Default";
+          };
+
+          pipeline_default_light = {
+            effects = [
+              {
+                id = "effect_default_light_blur";
+                params = {
+                  brightness = 1;
+                  unscaled_radius = 30;
+                };
+                type = "dual_kawase_blur";
+              }
+              {
+                id = "effect_default_light_color";
+                params = {
+                  blend_mode = 3;
+                  color = mkTuple [
+                    1.0
+                    1.0
+                    1.0
+                    0.5
+                  ];
+                };
+                type = "color";
+              }
+            ];
+            name = "Default (Light mode)";
+          };
+        };
+      };
+
       "org/gnome/shell/extensions/blur-my-shell/appfolder" =
         {
           blur-behind-folders = true;
-          pipeline-auto-mode = true;
-          style-dialogs = 4;
+          pipeline = "pipeline_clear";
+          pipeline-auto-mode = false;
+          style-dialogs = 0;
         };
 
       "org/gnome/shell/extensions/blur-my-shell/coverflow-alt-tab" =
         {
           pipeline-auto-mode = true;
+        };
+
+      "org/gnome/shell/extensions/blur-my-shell/dash-to-dock" =
+        {
+          override-background = false;
+          pipeline = "pipeline_clear";
+          pipeline-auto-mode = false;
+          static-blur = false;
         };
 
       "org/gnome/shell/extensions/blur-my-shell/lockscreen" =
@@ -64,6 +191,7 @@ in
 
       "org/gnome/shell/extensions/blur-my-shell/overview" =
         {
+          blur = true;
           pipeline-auto-mode = true;
           style-components = 0;
         };
@@ -79,8 +207,12 @@ in
 
       "org/gnome/shell/extensions/blur-my-shell/popup" =
         {
-          pipeline-auto-mode = true;
-          preserve-shell-theme = true;
+          notification-corner-radius = 16;
+          override-background = false;
+          pipeline = "pipeline_clear";
+          pipeline-auto-mode = false;
+          resize-popup-corner-radius = 24;
+          screenshot-corner-radius = 32;
         };
 
       "org/gnome/shell/extensions/blur-my-shell/screenshot" =
