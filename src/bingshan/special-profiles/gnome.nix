@@ -18,11 +18,14 @@ let
     ;
 
   inherit (lib)
+    escapeShellArg
     head
     mapAttrsToList
     optionalAttrs
     toString
     ;
+
+  dayWallpaper = "${wallpapersDir}/garden-day.mp4";
 
   dictEntryType = type.dictionaryEntryOf [
     type.string
@@ -77,12 +80,16 @@ let
         ]
       ) attrs
     );
+
+  nightWallpaper = "${wallpapersDir}/garden-night.mp4";
+  wallpapersDir = "${config.xdg.userDirs.videos}/Wallpapers";
 in
 {
   imports = [
     bingshan.profiles.fonts
     bingshan.profiles.ghostty
     bingshan.profiles.gtk
+    bingshan.profiles.waywallen
     home.profiles.gnome
     home.profiles.xdg
   ];
@@ -261,11 +268,37 @@ in
         lightTheme = "Modus-Operandi";
       };
 
+      hooks = {
+        darkCommand = ''
+          exec ${config.services.waywallen.applyWallpaperScript} ${escapeShellArg nightWallpaper}
+        '';
+
+        lightCommand = ''
+          exec ${config.services.waywallen.applyWallpaperScript} ${escapeShellArg dayWallpaper}
+        '';
+      };
+
       preferLight = true;
 
       shell = {
         darkTheme = "Modus-Vivendi";
         lightTheme = "Modus-Operandi";
+      };
+    };
+  };
+
+  sops = {
+    secrets = {
+      "waywallen/garden-day.mp4" = {
+        format = "binary";
+        path = dayWallpaper;
+        sopsFile = "${bingshan.etc.waywallen.__path}/garden-day.mp4.sops";
+      };
+
+      "waywallen/garden-night.mp4" = {
+        format = "binary";
+        path = nightWallpaper;
+        sopsFile = "${bingshan.etc.waywallen.__path}/garden-night.mp4.sops";
       };
     };
   };
