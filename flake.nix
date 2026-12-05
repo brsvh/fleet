@@ -338,6 +338,20 @@
       url = "git+https://gitlab.com/simple-nixos-mailserver/blobs.git?ref=master";
     };
 
+    modus-gtk-theme = {
+      inputs = {
+        flake-parts = {
+          follows = "flake-parts";
+        };
+
+        nixpkgs = {
+          follows = "nixpkgs";
+        };
+      };
+
+      url = "git+https://github.com/modus-desktop/modus-gtk-theme.git?ref=main";
+    };
+
     nix-unit = {
       inputs = {
         nix-github-actions = {

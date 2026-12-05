@@ -18,6 +18,7 @@ let
     gnome-shell-theme-modus
     infix
     llm-agents
+    modus-gtk-theme
     nixpkgs
     ;
 
@@ -183,6 +184,7 @@ in
             infix.overlays.default
             infix.overlays.emacs-packages
             llm-agents.overlays.shared-nixpkgs
+            modus-gtk-theme.overlays.default
           ];
 
           system = "x86_64-linux";
@@ -360,6 +362,7 @@ in
             infix.overlays.default
             infix.overlays.emacs-packages
             llm-agents.overlays.shared-nixpkgs
+            modus-gtk-theme.overlays.default
           ];
         };
 
