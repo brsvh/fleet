@@ -64,7 +64,7 @@ in
         keybind = optional config.programs.tmux.enable "ctrl+alt+shift+super+x=csi:9001~";
 
         shell-integration-features = "no-cursor,ssh-env,no-ssh-terminfo,sudo,title";
-        theme = "Modus Operandi";
+        theme = "light:Modus Operandi,dark:Modus Vivendi";
       };
     };
   };
