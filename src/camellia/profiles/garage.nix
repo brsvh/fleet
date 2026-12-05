@@ -45,7 +45,8 @@ in
               webfonts-writer = true;
             };
 
-            maximumSize = 536870912;
+            maximumSize = 1073741824;
+            websiteAccess = true;
           };
 
           nextcloud = {
