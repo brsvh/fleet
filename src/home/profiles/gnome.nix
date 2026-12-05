@@ -48,6 +48,7 @@ let
 in
 {
   imports = [
+    home.modules.gnome
     home.profiles.gtk
     home.profiles.qt
     home.profiles.waywallen
@@ -119,10 +120,6 @@ in
         {
           id = "kimpanel@kde.org";
           package = kimpanel;
-        }
-        {
-          id = "nightthemeswitcher@romainvigier.fr";
-          package = night-theme-switcher;
         }
         {
           id = "org.waywallen.gnome@waywallen.io";
