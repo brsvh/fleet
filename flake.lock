@@ -395,18 +395,18 @@
         ]
       },
       "locked": {
-        "lastModified": 1796381435,
-        "narHash": "sha256-Uzuot/hxAhlnsMjUgsutn2KnFBK3sFZV0w2bX1hfRhE=",
+        "lastModified": 1796454537,
+        "narHash": "sha256-/s/u26odQ4SpZE8mQ1BcjcQZ0j84Bb8GAHNcmPdTv2E=",
         "ref": "main",
-        "rev": "fd7c5bf499866e0ea9b0ab0fb828d3db84968c2d",
-        "revCount": 10,
+        "rev": "5de77ab65d636925b0f9060eeb533fcd42c1f875",
+        "revCount": 15,
         "type": "git",
-        "url": "https://github.com/modus-gnome/gnome-shell-theme-modus.git"
+        "url": "https://github.com/modus-desktop/gnome-shell-theme-modus.git"
       },
       "original": {
         "ref": "main",
         "type": "git",
-        "url": "https://github.com/modus-gnome/gnome-shell-theme-modus.git"
+        "url": "https://github.com/modus-desktop/gnome-shell-theme-modus.git"
       }
     },
     "hercules-ci-effects": {
