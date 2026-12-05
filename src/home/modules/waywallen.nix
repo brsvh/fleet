@@ -23,12 +23,11 @@ let
 
   applyWallpaper =
     let
-      wallpaperPath = cfg.wallpaper.path;
-      libraryDir = dirOf wallpaperPath;
       dbPath = "${config.xdg.dataHome}/waywallen/waywallen-v2.db";
       waywallenSwitch = getExe' cfg.package "waywallen-switch";
       sqlite = getExe pkgs.sqlite;
       busctl = getExe' pkgs.systemd "busctl";
+      dirname = getExe' pkgs.coreutils "dirname";
       grep = getExe pkgs.gnugrep;
       seq = getExe' pkgs.coreutils "seq";
       sleep = getExe' pkgs.coreutils "sleep";
@@ -36,7 +35,14 @@ let
     pkgs.writeShellScript "waywallen-apply-wallpaper" ''
       set -euo pipefail
 
-      wallpaper=${escapeShellArg wallpaperPath}
+      if [ "$#" -ne 1 ]; then
+        echo "usage: waywallen-apply-wallpaper <file>" >&2
+        exit 2
+      fi
+
+      wallpaper="$1"
+      library_dir="$(${dirname} "$wallpaper")"
+      library_dir_sql="''${library_dir//\'/\'\'}"
       db=${escapeShellArg dbPath}
 
       for _ in $(${seq} 1 60); do
@@ -62,7 +68,7 @@ let
 
       inserted="$(${sqlite} -cmd '.timeout 5000' "$db" "
         INSERT OR IGNORE INTO library (plugin_id, path, metadata, name, settings)
-        SELECT id, '${sqlEscape libraryDir}', '{}', '${sqlEscape cfg.wallpaper.libraryName}', '{}'
+        SELECT id, '$library_dir_sql', '{}', '${sqlEscape cfg.wallpaper.libraryName}', '{}'
         FROM source_plugin
         WHERE name = '${sqlEscape cfg.wallpaper.plugin}';
         SELECT changes();
@@ -90,6 +96,18 @@ in
   options = {
     services = {
       waywallen = {
+        applyWallpaperScript = mkOption {
+          default = applyWallpaper;
+
+          description = ''
+            Helper script that ensures a wallpaper's parent directory is
+            registered and scanned in Waywallen, then applies the file.
+          '';
+
+          readOnly = true;
+          type = types.path;
+        };
+
         enable = mkEnableOption "Waywallen wallpaper manager";
 
         package = mkPackageOption pkgs "waywallen" { };
@@ -193,7 +211,7 @@ in
                 };
 
                 Service = {
-                  ExecStart = "${applyWallpaper}";
+                  ExecStart = "${applyWallpaper} ${escapeShellArg cfg.wallpaper.path}";
                   RemainAfterExit = true;
                   Type = "oneshot";
                 };
