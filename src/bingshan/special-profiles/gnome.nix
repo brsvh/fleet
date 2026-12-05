@@ -13,20 +13,11 @@ let
     ;
 
   inherit (lib)
-    escapeShellArg
-    getExe'
     head
     toString
     ;
 
   fonts = config.fonts.fontconfig.defaultFonts;
-  gsettings = getExe' pkgs.glib "gsettings";
-  userThemes = pkgs.gnomeExtensions.user-themes;
-  userThemeSchemaDir = "${userThemes}/share/gnome-shell/extensions/${userThemes.extensionUuid}/schemas";
-
-  setShellTheme =
-    theme:
-    "${gsettings} --schemadir ${userThemeSchemaDir} set org.gnome.shell.extensions.user-theme name ${escapeShellArg theme}";
 in
 {
   imports = [
@@ -97,30 +88,29 @@ in
           pipeline-auto-mode = true;
         };
 
-      "org/gnome/shell/extensions/nightthemeswitcher/commands" =
-        {
-          enabled = true;
+      "org/gnome/shell/extensions/waywallen" = {
+        overview-blur = true;
+        overview-wallpaper = true;
+      };
+    };
+  };
 
-          sunrise-commands = [
-            # GNOME Shell 51 treats `default` as dark in Main.getStyleVariant();
-            # use `prefer-light` so Blur my Shell selects its light styles.
-            "${gsettings} set org.gnome.desktop.interface color-scheme prefer-light"
-            (setShellTheme "Modus-Operandi")
-          ];
+  gtk = {
+    cursorTheme = {
+      name = "Vanilla-DMZ";
+      package = pkgs.vanilla-dmz;
+    };
 
-          sunset-commands = [
-            (setShellTheme "Modus-Vivendi")
-          ];
-        };
+    gtk4 = {
+      theme = {
+        name = "Modus-Operandi";
+        package = pkgs.modus-gtk-theme;
+      };
+    };
 
-      "org/gnome/shell/extensions/nightthemeswitcher/time" =
-        {
-          # Disable GeoClue lookup and scheduled switching while keeping
-          # manual Dark Style toggles synchronized.
-          manual-schedule = true;
-          sunrise = 0.0;
-          sunset = 0.0;
-        };
+    theme = {
+      name = "Modus-Operandi";
+      package = pkgs.modus-gtk-theme;
     };
   };
 
@@ -128,5 +118,31 @@ in
     packages = with pkgs; [
       gnome-shell-theme-modus
     ];
+  };
+
+  services = {
+    gnome-theme-sync = {
+      enable = true;
+
+      gtk = {
+        darkTheme = "Modus-Vivendi";
+        lightTheme = "Modus-Operandi";
+      };
+
+      preferLight = true;
+
+      shell = {
+        darkTheme = "Modus-Vivendi";
+        lightTheme = "Modus-Operandi";
+      };
+    };
+  };
+
+  xdg = {
+    configFile = {
+      "gtk-4.0/gtk-dark.css" = {
+        source = "${pkgs.modus-gtk-theme}/share/themes/Modus-Operandi/gtk-4.0/gtk-dark.css";
+      };
+    };
   };
 }
