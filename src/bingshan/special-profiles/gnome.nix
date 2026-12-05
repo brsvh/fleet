@@ -240,13 +240,6 @@ in
       package = pkgs.vanilla-dmz;
     };
 
-    gtk4 = {
-      theme = {
-        name = "Modus-Operandi";
-        package = pkgs.modus-gtk-theme;
-      };
-    };
-
     theme = {
       name = "Modus-Operandi";
       package = pkgs.modus-gtk-theme;
@@ -306,7 +299,11 @@ in
   xdg = {
     configFile = {
       "gtk-4.0/gtk-dark.css" = {
-        source = "${pkgs.modus-gtk-theme}/share/themes/Modus-Operandi/gtk-4.0/gtk-dark.css";
+        source = "${pkgs.modus-gtk-theme}/share/modus-gtk-theme/gtk-4.0/gtk-dark.css";
+      };
+
+      "gtk-4.0/gtk.css" = {
+        source = "${pkgs.modus-gtk-theme}/share/modus-gtk-theme/gtk-4.0/gtk.css";
       };
     };
   };
