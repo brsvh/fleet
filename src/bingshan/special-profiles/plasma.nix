@@ -46,6 +46,8 @@ let
     pointSize = fontSize;
   };
 
+  wallpaperPath = "${userDirs.videos}/Wallpapers/Knoata-Izumi.mp4";
+
   waywallen = {
     plugin = "org.waywallen.kde";
   };
@@ -54,6 +56,7 @@ in
   imports = [
     bingshan.profiles.fonts
     bingshan.profiles.gtk
+    bingshan.profiles.waywallen
     bingshan.profiles.xdg
     home.profiles.plasma
   ];
@@ -198,6 +201,24 @@ in
 
       workspace = {
         wallpaperCustomPlugin = waywallen;
+      };
+    };
+  };
+
+  services = {
+    waywallen = {
+      wallpaper = {
+        path = wallpaperPath;
+      };
+    };
+  };
+
+  sops = {
+    secrets = {
+      "waywallen/Knoata-Izumi.mp4" = {
+        format = "binary";
+        path = wallpaperPath;
+        sopsFile = "${bingshan.etc.waywallen.__path}/Knoata-Izumi.mp4.sops";
       };
     };
   };
