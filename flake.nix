@@ -222,7 +222,7 @@
         };
       };
 
-      url = "git+https://github.com/modus-gnome/gnome-shell-theme-modus.git?ref=main";
+      url = "git+https://github.com/modus-desktop/gnome-shell-theme-modus.git?ref=main";
     };
 
     hercules-ci-effects = {
