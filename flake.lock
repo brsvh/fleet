@@ -477,11 +477,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796356425,
-        "narHash": "sha256-FVuzgMZvVrwJqfWWXdedMseT45BG/1cZOS5kv34BTF0=",
+        "lastModified": 1796448314,
+        "narHash": "sha256-9u4Lf7jtlB6S+eaeOqA7tSa4+n22tqBl+cgmVXqIFqI=",
         "ref": "main",
-        "rev": "72c6cae52e7fc01cc451568d7b54462683d6aa10",
-        "revCount": 237,
+        "rev": "ee518fcd6453210a90cdcc27b2c71b54dee4eae4",
+        "revCount": 241,
         "type": "git",
         "url": "https://github.com/brsvh/infix.git"
       },
@@ -601,6 +601,30 @@
         "url": "https://gitlab.com/simple-nixos-mailserver/blobs.git"
       }
     },
+    "modus-gtk-theme": {
+      "inputs": {
+        "flake-parts": [
+          "flake-parts"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796447398,
+        "narHash": "sha256-+3V2cJVNUBkkkQdaWRjpUCSfKNgB5q4TWpojWqQI0JM=",
+        "ref": "main",
+        "rev": "5241cae20979c4250802be67558e05573b1549db",
+        "revCount": 7,
+        "type": "git",
+        "url": "https://github.com/modus-desktop/modus-gtk-theme.git"
+      },
+      "original": {
+        "ref": "main",
+        "type": "git",
+        "url": "https://github.com/modus-desktop/modus-gtk-theme.git"
+      }
+    },
     "nix-unit": {
       "inputs": {
         "nix-github-actions": [
@@ -696,6 +720,7 @@
         "llm-agents": "llm-agents",
         "mailserver": "mailserver",
         "mailserver-blobs": "mailserver-blobs",
+        "modus-gtk-theme": "modus-gtk-theme",
         "nix-unit": "nix-unit",
         "nixos": "nixos",
         "nixpkgs": [
