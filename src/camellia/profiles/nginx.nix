@@ -21,6 +21,9 @@ in
 
   services = {
     nginx = {
+      recommendedBrotliSettings = true;
+      recommendedGzipSettings = true;
+
       virtualHosts = {
         "archive.bingshan.org" = {
           enableACME = true;
