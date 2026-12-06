@@ -40,6 +40,17 @@ let
 
   fontSize = config.gtk.font.size;
 
+  konsoleProfile = colorScheme: {
+    inherit
+      colorScheme
+      ;
+
+    font = {
+      name = monospace.family;
+      size = monospace.pointSize;
+    };
+  };
+
   monospace = {
     family = head fontFamilies.monospace;
     pointSize = fontSize;
@@ -93,6 +104,16 @@ in
   };
 
   programs = {
+    konsole = {
+      defaultProfile = "ModusOperandi";
+      enable = true;
+
+      profiles = {
+        ModusOperandi = konsoleProfile "ModusOperandi";
+        ModusVivendi = konsoleProfile "ModusVivendi";
+      };
+    };
+
     plasma = {
       configFile = {
         baloofilerc = {
@@ -248,6 +269,11 @@ in
       icons = {
         darkTheme = "breeze-dark";
         lightTheme = "breeze";
+      };
+
+      konsole = {
+        darkProfile = "ModusVivendi";
+        lightProfile = "ModusOperandi";
       };
     };
   };
