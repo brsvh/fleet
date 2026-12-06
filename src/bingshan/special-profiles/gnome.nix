@@ -25,7 +25,8 @@ let
     toString
     ;
 
-  dayWallpaper = "${wallpapersDir}/garden-day.mp4";
+  dayWallpaper =
+    config.sops.secrets."waywallen/garden-day.mp4".path;
 
   dictEntryType = type.dictionaryEntryOf [
     type.string
@@ -81,8 +82,8 @@ let
       ) attrs
     );
 
-  nightWallpaper = "${wallpapersDir}/garden-night.mp4";
-  wallpapersDir = "${config.xdg.userDirs.videos}/Wallpapers";
+  nightWallpaper =
+    config.sops.secrets."waywallen/garden-night.mp4".path;
 in
 {
   imports = [
@@ -271,22 +272,6 @@ in
       shell = {
         darkTheme = "Modus-Vivendi";
         lightTheme = "Modus-Operandi";
-      };
-    };
-  };
-
-  sops = {
-    secrets = {
-      "waywallen/garden-day.mp4" = {
-        format = "binary";
-        path = dayWallpaper;
-        sopsFile = "${bingshan.etc.waywallen.__path}/garden-day.mp4.sops";
-      };
-
-      "waywallen/garden-night.mp4" = {
-        format = "binary";
-        path = nightWallpaper;
-        sopsFile = "${bingshan.etc.waywallen.__path}/garden-night.mp4.sops";
       };
     };
   };
