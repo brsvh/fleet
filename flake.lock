@@ -625,6 +625,30 @@
         "url": "https://github.com/modus-desktop/modus-gtk-theme.git"
       }
     },
+    "modus-kde": {
+      "inputs": {
+        "flake-parts": [
+          "flake-parts"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796540072,
+        "narHash": "sha256-bBI+BrfdpxWHwU6N5j8vcK4ewiNZ0b5QJtPpXPzAj+I=",
+        "ref": "main",
+        "rev": "b7b6bbfef3ca8a6693f3ae3329b52fd4c501ca6f",
+        "revCount": 9,
+        "type": "git",
+        "url": "https://github.com/modus-desktop/modus-kde.git"
+      },
+      "original": {
+        "ref": "main",
+        "type": "git",
+        "url": "https://github.com/modus-desktop/modus-kde.git"
+      }
+    },
     "nix-unit": {
       "inputs": {
         "nix-github-actions": [
@@ -721,6 +745,7 @@
         "mailserver": "mailserver",
         "mailserver-blobs": "mailserver-blobs",
         "modus-gtk-theme": "modus-gtk-theme",
+        "modus-kde": "modus-kde",
         "nix-unit": "nix-unit",
         "nixos": "nixos",
         "nixpkgs": [
