@@ -239,11 +239,6 @@ in
       name = "Vanilla-DMZ";
       package = pkgs.vanilla-dmz;
     };
-
-    theme = {
-      name = "Modus-Operandi";
-      package = pkgs.modus-gtk-theme;
-    };
   };
 
   home = {
@@ -292,18 +287,6 @@ in
         format = "binary";
         path = nightWallpaper;
         sopsFile = "${bingshan.etc.waywallen.__path}/garden-night.mp4.sops";
-      };
-    };
-  };
-
-  xdg = {
-    configFile = {
-      "gtk-4.0/gtk-dark.css" = {
-        source = "${pkgs.modus-gtk-theme}/share/modus-gtk-theme/gtk-4.0/gtk-dark.css";
-      };
-
-      "gtk-4.0/gtk.css" = {
-        source = "${pkgs.modus-gtk-theme}/share/modus-gtk-theme/gtk-4.0/gtk.css";
       };
     };
   };
