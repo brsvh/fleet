@@ -7,6 +7,7 @@
 let
   inherit (lib)
     escapeShellArg
+    getExe
     getExe'
     mkEnableOption
     mkIf
@@ -15,6 +16,8 @@ let
     types
     ;
 
+  awk = getExe pkgs.gawk;
+  busctl = getExe' pkgs.systemd "busctl";
   cfg = config.services.plasma-theme-sync;
 
   darkHook =
@@ -27,6 +30,7 @@ let
   gdbus = getExe' pkgs.glib "gdbus";
   gsettings = getExe' pkgs.glib "gsettings";
   kreadconfig6 = getExe' pkgs.kdePackages.kconfig "kreadconfig6";
+  kwriteconfig6 = getExe' pkgs.kdePackages.kconfig "kwriteconfig6";
 
   lightHook =
     if cfg.hooks.lightCommand != null then
@@ -69,6 +73,22 @@ let
       escapeShellArg (
         if cfg.icons.darkTheme != null then
           cfg.icons.darkTheme
+        else
+          ""
+      )
+    }
+    konsole_light=${
+      escapeShellArg (
+        if cfg.konsole.lightProfile != null then
+          cfg.konsole.lightProfile
+        else
+          ""
+      )
+    }
+    konsole_dark=${
+      escapeShellArg (
+        if cfg.konsole.darkProfile != null then
+          cfg.konsole.darkProfile
         else
           ""
       )
@@ -136,6 +156,44 @@ let
       fi
     }
 
+    set_konsole_profile() {
+      local target="$1"
+      [ -n "$target" ] || return 0
+
+      local target_file="''${target}.profile"
+      local current
+      current="$(${kreadconfig6} --file konsolerc --group "Desktop Entry" --key DefaultProfile)"
+      if [ "$current" != "$target_file" ]; then
+        ${kwriteconfig6} --file konsolerc --group "Desktop Entry" --key DefaultProfile "$target_file"
+      fi
+
+      local service
+      local path
+      while IFS= read -r service; do
+        [ -n "$service" ] || continue
+        while IFS= read -r path; do
+          if [[ "$path" =~ ^/Windows/[0-9]+$ ]]; then
+            ${gdbus} call \
+              --session \
+              --dest "$service" \
+              --object-path "$path" \
+              --method org.kde.konsole.Window.setDefaultProfile \
+              "$target" >/dev/null 2>&1 || true
+          elif [[ "$path" =~ ^/Sessions/[0-9]+$ ]]; then
+            ${gdbus} call \
+              --session \
+              --dest "$service" \
+              --object-path "$path" \
+              --method org.kde.konsole.Session.setProfile \
+              "$target" >/dev/null 2>&1 || true
+          fi
+        done < <(${busctl} --user tree --list "$service" 2>/dev/null || true)
+      done < <(
+        ${busctl} --user list --no-legend 2>/dev/null |
+          ${awk} '/^org\.kde\.konsole([.-]|$)/ { print $1 }' || true
+      )
+    }
+
     extract_scheme() {
       local raw="$1"
       if [[ "$raw" =~ \<([^>]*[^0-9>])?([0-9]+)\> ]]; then
@@ -151,10 +209,12 @@ let
       if [ "$scheme" = "1" ]; then
         set_icon_theme "$icon_dark"
         set_gtk_theme "$gtk_dark"
+        set_konsole_profile "$konsole_dark"
         run_hook dark "$dark_hook"
       else
         set_icon_theme "$icon_light"
         set_gtk_theme "$gtk_light"
+        set_konsole_profile "$konsole_light"
         run_hook light "$light_hook"
       fi
     }
@@ -277,6 +337,30 @@ in
 
             description = ''
               KDE icon theme name applied when the desktop
+              color-scheme is light or default.
+            '';
+
+            type = with types; nullOr str;
+          };
+        };
+
+        konsole = {
+          darkProfile = mkOption {
+            default = null;
+
+            description = ''
+              Konsole profile name applied when the desktop
+              color-scheme is dark.
+            '';
+
+            type = with types; nullOr str;
+          };
+
+          lightProfile = mkOption {
+            default = null;
+
+            description = ''
+              Konsole profile name applied when the desktop
               color-scheme is light or default.
             '';
 
