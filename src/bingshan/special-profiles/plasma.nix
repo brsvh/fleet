@@ -13,6 +13,7 @@ let
 
   inherit (lib)
     concatStringsSep
+    escapeShellArg
     getExe'
     head
     hm
@@ -31,6 +32,9 @@ let
         sort -u default-filters | paste -sd, > "$out"
       '';
 
+  dayWallpaper =
+    config.sops.secrets."waywallen/garden-day.mp4".path;
+
   fontFamilies =
     config.fonts.fontconfig.defaultFonts;
 
@@ -41,12 +45,13 @@ let
     pointSize = fontSize;
   };
 
+  nightWallpaper =
+    config.sops.secrets."waywallen/garden-night.mp4".path;
+
   sansSerif = {
     family = head fontFamilies.sansSerif;
     pointSize = fontSize;
   };
-
-  wallpaperPath = "${userDirs.videos}/Wallpapers/Knoata-Izumi.mp4";
 
   waywallen = {
     plugin = "org.waywallen.kde";
@@ -75,6 +80,7 @@ in
 
     packages =
       (with pkgs; [
+        modus-kde
         subtitlecomposer
       ])
       ++ (with pkgs.kdePackages; [
@@ -117,6 +123,14 @@ in
 
           "Module-browserintegrationreminder" = {
             autoload = false;
+          };
+        };
+
+        kdeglobals = {
+          KDE = {
+            AutomaticLookAndFeel = false;
+            DefaultDarkLookAndFeel = "io.github.modus-desktop.vivendi";
+            DefaultLightLookAndFeel = "io.github.modus-desktop.operandi";
           };
         };
       };
@@ -200,25 +214,40 @@ in
       ];
 
       workspace = {
+        colorScheme = null;
+        lookAndFeel = "io.github.modus-desktop.operandi";
+        theme = null;
         wallpaperCustomPlugin = waywallen;
       };
     };
   };
 
   services = {
-    waywallen = {
-      wallpaper = {
-        path = wallpaperPath;
-      };
-    };
-  };
+    plasma-theme-sync = {
+      after = [
+        "sops-nix.service"
+      ];
 
-  sops = {
-    secrets = {
-      "waywallen/Knoata-Izumi.mp4" = {
-        format = "binary";
-        path = wallpaperPath;
-        sopsFile = "${bingshan.etc.waywallen.__path}/Knoata-Izumi.mp4.sops";
+      enable = true;
+
+      gtk = {
+        darkTheme = "Modus-Vivendi";
+        lightTheme = "Modus-Operandi";
+      };
+
+      hooks = {
+        darkCommand = ''
+          exec ${config.services.waywallen.applyWallpaperScript} ${escapeShellArg nightWallpaper}
+        '';
+
+        lightCommand = ''
+          exec ${config.services.waywallen.applyWallpaperScript} ${escapeShellArg dayWallpaper}
+        '';
+      };
+
+      icons = {
+        darkTheme = "breeze-dark";
+        lightTheme = "breeze";
       };
     };
   };
