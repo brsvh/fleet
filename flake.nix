@@ -352,6 +352,20 @@
       url = "git+https://github.com/modus-desktop/modus-gtk-theme.git?ref=main";
     };
 
+    modus-kde = {
+      inputs = {
+        flake-parts = {
+          follows = "flake-parts";
+        };
+
+        nixpkgs = {
+          follows = "nixpkgs";
+        };
+      };
+
+      url = "git+https://github.com/modus-desktop/modus-kde.git?ref=main";
+    };
+
     nix-unit = {
       inputs = {
         nix-github-actions = {
