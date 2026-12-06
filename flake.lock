@@ -635,11 +635,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796540072,
-        "narHash": "sha256-bBI+BrfdpxWHwU6N5j8vcK4ewiNZ0b5QJtPpXPzAj+I=",
+        "lastModified": 1796543234,
+        "narHash": "sha256-Qbdd5G2jhIhVfFF4ejjhysOiQ+TKexUhOTZ10HJLynI=",
         "ref": "main",
-        "rev": "b7b6bbfef3ca8a6693f3ae3329b52fd4c501ca6f",
-        "revCount": 9,
+        "rev": "79dd4b62baeb486d43f88d11ecb31da315c557d8",
+        "revCount": 10,
         "type": "git",
         "url": "https://github.com/modus-desktop/modus-kde.git"
       },
