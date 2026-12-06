@@ -138,7 +138,7 @@ let
 
     extract_scheme() {
       local raw="$1"
-      if [[ "$raw" =~ \<([^0-9>]*)([0-9]+)\> ]]; then
+      if [[ "$raw" =~ \<([^>]*[^0-9>])?([0-9]+)\> ]]; then
         printf '%s\n' "''${BASH_REMATCH[2]}"
         return 0
       fi
