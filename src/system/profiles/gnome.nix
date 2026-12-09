@@ -57,11 +57,6 @@ in
     };
   };
 
-  qt = {
-    platformTheme = mkForce "gnome";
-    style = mkForce "adwaita";
-  };
-
   services = {
     desktopManager = {
       gnome = {
