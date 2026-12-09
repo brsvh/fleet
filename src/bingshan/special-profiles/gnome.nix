@@ -19,7 +19,9 @@ let
 
   inherit (lib)
     escapeShellArg
+    getExe'
     head
+    hm
     mapAttrsToList
     optionalAttrs
     toString
@@ -33,7 +35,20 @@ let
     type.variant
   ];
 
+  fontSize = config.gtk.font.size;
   fonts = config.fonts.fontconfig.defaultFonts;
+  kdeglobalsPath = "${config.xdg.configHome}/kdeglobals";
+  kwriteconfig6 = getExe' pkgs.kdePackages.kconfig "kwriteconfig6";
+
+  # Use the 10-field Qt 5 font format so both Qt 5 and Qt 6 resolve normal weight.
+  mkQtFont =
+    family: size:
+    "${family},${toString size},-1,5,50,0,0,0,0,0";
+
+  qtSessionVariables = {
+    PLASMA_INTEGRATION_USE_PORTAL = "1";
+    QT_WAYLAND_DECORATION = "adwaita";
+  };
 
   mkEffect =
     effect:
@@ -243,9 +258,56 @@ in
   };
 
   home = {
-    packages = with pkgs; [
-      gnome-shell-theme-modus
-    ];
+    activation = {
+      kdeglobals =
+        hm.dag.entryAfter [ "writeBoundary" ]
+          ''
+            run ${kwriteconfig6} --file ${escapeShellArg kdeglobalsPath} --group General --key fixed ${escapeShellArg (mkQtFont (head fonts.monospace) fontSize)}
+            run ${kwriteconfig6} --file ${escapeShellArg kdeglobalsPath} --group General --key font ${escapeShellArg (mkQtFont (head fonts.sansSerif) fontSize)}
+            run ${kwriteconfig6} --file ${escapeShellArg kdeglobalsPath} --group General --key menuFont ${escapeShellArg (mkQtFont (head fonts.sansSerif) fontSize)}
+            run ${kwriteconfig6} --file ${escapeShellArg kdeglobalsPath} --group General --key smallestReadableFont ${
+              escapeShellArg (
+                mkQtFont (head fonts.sansSerif) (fontSize - 2)
+              )
+            }
+            run ${kwriteconfig6} --file ${escapeShellArg kdeglobalsPath} --group General --key toolBarFont ${escapeShellArg (mkQtFont (head fonts.sansSerif) fontSize)}
+            run ${kwriteconfig6} --file ${escapeShellArg kdeglobalsPath} --group KDE --key SingleClick --type bool false
+            run ${kwriteconfig6} --file ${escapeShellArg kdeglobalsPath} --group KDE --key widgetStyle breeze
+          '';
+    };
+
+    packages =
+      (with pkgs; [
+        gnome-shell-theme-modus
+        modus-kde
+        qadwaitadecorations
+        qadwaitadecorations-qt6
+      ])
+      ++ (with pkgs.kdePackages; [
+        breeze-icons
+      ]);
+
+    sessionVariables = qtSessionVariables;
+  };
+
+  qt = {
+    platformTheme = {
+      name = "kde";
+
+      package = with pkgs.kdePackages; [
+        plasma-integration
+        plasma-integration.qt5
+      ];
+    };
+
+    style = {
+      name = "breeze";
+
+      package = with pkgs.kdePackages; [
+        breeze
+        breeze.qt5
+      ];
+    };
   };
 
   services = {
@@ -267,12 +329,30 @@ in
         '';
       };
 
+      kde = {
+        colorScheme = {
+          darkFile = "${pkgs.modus-kde}/share/color-schemes/ModusVivendi.colors";
+          lightFile = "${pkgs.modus-kde}/share/color-schemes/ModusOperandi.colors";
+        };
+
+        icons = {
+          darkTheme = "breeze-dark";
+          lightTheme = "breeze";
+        };
+      };
+
       preferLight = true;
 
       shell = {
         darkTheme = "Modus-Vivendi";
         lightTheme = "Modus-Operandi";
       };
+    };
+  };
+
+  systemd = {
+    user = {
+      sessionVariables = qtSessionVariables;
     };
   };
 }
