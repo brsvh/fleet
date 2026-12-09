@@ -20,6 +20,8 @@
       allowedUDPPorts = [
         7890
       ];
+
+      checkReversePath = "loose";
     };
   };
 
@@ -27,7 +29,7 @@
     mihomo = {
       configFile =
         config.sops.secrets."tagss.yaml".path;
-      tunMode = false;
+      tunMode = true;
     };
   };
 
