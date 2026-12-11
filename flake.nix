@@ -302,10 +302,6 @@
         systems = {
           follows = "systems";
         };
-
-        treefmt-nix = {
-          follows = "treefmt";
-        };
       };
 
       url = "git+https://github.com/numtide/llm-agents.nix?ref=main";
