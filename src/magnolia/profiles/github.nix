@@ -5,7 +5,7 @@
 }:
 {
   imports = [
-    system.modules.github-interaction-limits
+    system.modules.github
   ];
 
   services = {

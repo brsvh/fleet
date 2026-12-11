@@ -4,7 +4,7 @@
 {
   home = {
     homeDirectory = "/var/lib/archive";
-    stateVersion = "26.11";
+    stateVersion = "27.05";
     username = "archive";
   };
 }

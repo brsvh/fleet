@@ -37,6 +37,7 @@ let
 in
 {
   imports = [
+    home.modules.plasma
     home.profiles.gtk
     home.profiles.qt
     home.profiles.waywallen

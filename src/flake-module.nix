@@ -19,6 +19,7 @@ let
     infix
     llm-agents
     modus-gtk-theme
+    modus-kde
     nixpkgs
     ;
 
@@ -185,6 +186,7 @@ in
             infix.overlays.emacs-packages
             llm-agents.overlays.shared-nixpkgs
             modus-gtk-theme.overlays.default
+            modus-kde.overlays.default
           ];
 
           system = "x86_64-linux";
@@ -363,6 +365,7 @@ in
             infix.overlays.emacs-packages
             llm-agents.overlays.shared-nixpkgs
             modus-gtk-theme.overlays.default
+            modus-kde.overlays.default
           ];
         };
 
