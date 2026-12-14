@@ -53,11 +53,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796891344,
-        "narHash": "sha256-CEZVaozmzb/7473MI15mOiJCtfTdCxByD09IiZB1TTI=",
+        "lastModified": 1797140007,
+        "narHash": "sha256-hXV6eG/shPEitw4kejWhjzbWiVdZFAX5dxCSr9ttUlc=",
         "ref": "main",
-        "rev": "eba8c7ec1bc85703916094a9c80ff8d5065fac20",
-        "revCount": 1275,
+        "rev": "be07d6377e7cc50766633853aea1de23d52fa3aa",
+        "revCount": 1301,
         "type": "git",
         "url": "https://github.com/brsvh/chinese-fonts-overlay.git"
       },
