@@ -31,7 +31,6 @@
 
 (eval-when-compile
   (require 'cl-lib)
-  (require 'orderless)
   (require 'use-package))
 
 
@@ -336,12 +335,6 @@
   ;; Let partial-completion behaves as if each word is preceded by
   ;; wildcard.
   (completion-pcm-leading-wildcard t))
-
-(use-package orderless
-  :custom
-  ;; Allow escape with the black-splash.
-  (orderless-component-separator
-   #'orderless-escapable-split-on-space))
 
 (use-package savehist
   :after (bs-lib)
