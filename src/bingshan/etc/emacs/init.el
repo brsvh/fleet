@@ -697,6 +697,17 @@
     ;; Go to line matches entered string.
     ("l" . consult-line)))
 
+(use-package emacs
+  :after (bs-ext)
+
+  :config
+  ;; Inherit `search-map' under `C-c s' so search commands remain
+  ;; reachable when minor modes bind `M-s' and can be extended.
+  (set-keymap-parent ctl-c-s-map search-map)
+
+  :demand t
+  :no-require t)
+
 
 
 ;;
