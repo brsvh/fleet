@@ -601,6 +601,47 @@
   ;; Highlight the current line.
   (prog-mode-hook . hl-line-mode))
 
+(use-package mbtype
+  :hook
+  ;; Apply MBType typography across graphical frames once the UI is
+  ;; ready, leaving terminal frames untouched.
+  (bs-first-ui-hook . mbtype-mode))
+
+(use-package mbtype-doom-modeline
+  :hook
+  ;; Keep `doom-modeline' font-height caches and bars synchronized
+  ;; with MBType font updates.
+  (bs-first-ui-hook . mbtype-doom-modeline-mode))
+
+(use-package mbtype-modus
+  :hook
+  ;; Rebase MBType typography after Modus Themes reload hooks run.
+  (bs-first-ui-hook . mbtype-modus-mode))
+
+(use-package mbtype-org-modern
+  :hook
+  ;; Map `org-modern' badges and block labels to MBType categories
+  ;; while preserving symbol glyphs and label decoration.
+  (bs-first-ui-hook . mbtype-org-modern-mode))
+
+(use-package mbtype-spacious-padding
+  :hook
+  ;; Coordinate MBType face ownership with `spacious-padding' updates
+  ;; so padding borders and typography coexist cleanly.
+  (bs-first-ui-hook . mbtype-spacious-padding-mode))
+
+(use-package mbtype-transient
+  :hook
+  ;; Render Transient section headings in MBType Sans while keeping
+  ;; keys and suffixes in Monospace.
+  (bs-first-ui-hook . mbtype-transient-mode))
+
+(use-package mbtype-vertico
+  :hook
+  ;; Render Vertico group titles in MBType Caps while leaving
+  ;; completion candidates unchanged.
+  (bs-first-ui-hook . mbtype-vertico-mode))
+
 (use-package tessera
   :custom
   ;; Use `nerd-icons' for entry glyphs.
@@ -1347,6 +1388,13 @@
 ;;
 ;; Org Text
 ;;
+
+(use-package mbtype-org
+  :hook
+  ;; Apply MBType typography in Org buffers: Sans headings, Serif
+  ;; prose and quotes, Caps tags and task keywords, and Monospace
+  ;; code, blocks, and tables.
+  (org-mode-hook . mbtype-org-mode))
 
 (use-package olivetti
   :commands (olivetti-mode)
