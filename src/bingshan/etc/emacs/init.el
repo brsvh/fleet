@@ -1419,7 +1419,7 @@
 
   :preface
   ;; Set the shared root before deferred packages derive their paths.
-  (setq org-directory (bs-path "~/org/"))
+  (setq org-directory (bs-path "~/doc/org/"))
 
   :init
   ;; Create the shared root at runtime, avoiding filesystem changes
