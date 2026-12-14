@@ -386,11 +386,13 @@ in
   home = {
     packages = with pkgs; [
       black
+      chez
       clang-tools
       codesearch
       curl
       elan
       emacs-lsp-booster
+      guile
       haskell-language-server
       hunspell
       hunspellDicts.en_US-large
@@ -704,9 +706,11 @@ in
           embark-consult
           envrc
           expreg
+          flymake-guile
           flymake-popon
           form-feed
           geiser
+          geiser-chez
           geiser-guile
           ghostel
           ghostel-dwim

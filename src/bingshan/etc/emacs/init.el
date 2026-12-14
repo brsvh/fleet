@@ -2056,6 +2056,26 @@
   ;; Automatically insert matching delimiters in Geiser REPL buffers.
   (geiser-repl-mode-hook . electric-pair-local-mode))
 
+(use-package flymake-guile
+  :commands (flymake-guile)
+  :defines (geiser-impl--implementation)
+
+  :hook
+  ;; Enable `guild compile' diagnostics only for Guile buffers so
+  ;; Chez Scheme files are not checked with Guile.
+  (geiser-mode-hook
+   .
+   (lambda ()
+     (when (eq geiser-impl--implementation 'guile)
+       (flymake-guile)))))
+
+(use-package geiser-impl
+  :custom
+  ;; Enable both Guile and Chez Scheme backends, defaulting to Guile
+  ;; when Geiser cannot infer the implementation automatically.
+  (geiser-active-implementations '(guile chez))
+  (geiser-default-implementation 'guile))
+
 (use-package geiser-repl ;; (info "(geiser) Top")
   :after (bs-lib)
 
@@ -2078,6 +2098,11 @@
   :hook
   ;; Keep delimiters balanced in Geiser REPL buffers.
   (geiser-repl-mode-hook . puni-mode))
+
+(use-package scheme
+  :mode
+  ;; Associate R6RS Scheme program files with `scheme-mode'.
+  ("\\.sps\\'" . scheme-mode))
 
 
 
