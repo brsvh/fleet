@@ -1584,29 +1584,26 @@
 (use-package hl-todo
   :defines (hl-todo-keyword-faces)
 
-  :config
-  (let ((set-keyword-faces
-         (lambda ()
-           (when (featurep 'hl-todo)
-             (dolist (entry '(("CNCL" . warning)
-                              ("WAIT" . warning)))
-               (setf (alist-get (car entry)
-                                hl-todo-keyword-faces
-                                nil
-                                nil
-                                #'string=)
-                     (cdr entry)))))))
-    ;; Apply local keyword face overrides when `hl-todo' first loads.
-    (funcall set-keyword-faces)
-
-    ;; Reapply the overrides after each `modus-themes' theme load, but
-    ;; only when `hl-todo' has already been used.
-    (add-hook 'modus-themes-after-load-theme-hook set-keyword-faces))
-
   :hook
   ;; Treat TODO markers as active signals during development, not
   ;; passive comments to be rediscovered later.
-  (prog-mode-hook . hl-todo-mode))
+  (prog-mode-hook . hl-todo-mode)
+
+  ;; Apply local keyword face overrides when `hl-todo' starts and
+  ;; after each `modus-themes' theme change, without eagerly loading
+  ;; `hl-todo'.
+  ((hl-todo-mode-hook modus-themes-after-load-theme-hook)
+   .
+   (lambda ()
+     (when (featurep 'hl-todo)
+       (dolist (entry '(("CNCL" . warning)
+                        ("WAIT" . warning)))
+         (setf (alist-get (car entry)
+                          hl-todo-keyword-faces
+                          nil
+                          nil
+                          #'string=)
+               (cdr entry)))))))
 
 (use-package nerd-icons-corfu
   :after (corfu)
