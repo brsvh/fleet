@@ -210,11 +210,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1793109255,
-        "narHash": "sha256-YwDn2a0UEi4ksq3asi3fi0uvrW5qsmfpY0WIaQN4QC0=",
+        "lastModified": 1797215446,
+        "narHash": "sha256-hR3WmaJoZeodadkoO0iwzRTA6VFSrYENN9k5vEnqAgI=",
         "ref": "main",
-        "rev": "ff7b4a9988adb7e78dd8d7f123af6269e7a6d9e9",
-        "revCount": 26,
+        "rev": "9e5b6e0d1bdbbade86c4663fe2dfed92d29d75a5",
+        "revCount": 29,
         "type": "git",
         "url": "https://github.com/brsvh/emacs-ghostel-dwim.git"
       },
@@ -252,6 +252,30 @@
         "ref": "main",
         "type": "git",
         "url": "https://github.com/brsvh/emacs-jieba-rs.git"
+      }
+    },
+    "emacs-mbtype": {
+      "inputs": {
+        "flake-parts": [
+          "flake-parts"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797216033,
+        "narHash": "sha256-HC3QX2cDId5gWlHNYwm3KzFfrkRdirHhjFJMZY08FYo=",
+        "ref": "main",
+        "rev": "1dfed3479b1b5dc3e9ac091f9afd611f2a6cf842",
+        "revCount": 23,
+        "type": "git",
+        "url": "https://github.com/brsvh/emacs-mbtype.git"
+      },
+      "original": {
+        "ref": "main",
+        "type": "git",
+        "url": "https://github.com/brsvh/emacs-mbtype.git"
       }
     },
     "emacs-overlay": {
@@ -477,11 +501,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796863409,
-        "narHash": "sha256-qXLwnw6dnZIMsmhofU64PkTOJnzIN+EkJkllVDFSLaU=",
+        "lastModified": 1797219397,
+        "narHash": "sha256-G5UXmmFqvBM4Hi6us2jmu+2Gbvnco9EEn/mJ3edUyJU=",
         "ref": "main",
-        "rev": "94a56b0ce4024fd335607da39e0bee2bfb83f384",
-        "revCount": 247,
+        "rev": "52a5ac8da9e9f8e1e60ddd9814d035cf00a354de",
+        "revCount": 252,
         "type": "git",
         "url": "https://github.com/brsvh/infix.git"
       },
@@ -675,11 +699,11 @@
     },
     "nixos": {
       "locked": {
-        "lastModified": 1796739320,
-        "narHash": "sha256-rBwpUr767wnbGsb/7X+EfDzkbY//HPduw1gSK2M5jGI=",
-        "ref": "nixpkgs-unstable",
-        "rev": "9215894a320ddc5c43b6bae70a5aee66b7fe061a",
-        "revCount": 1138872,
+        "lastModified": 1796840808,
+        "narHash": "sha256-CiN1yJeCXmymj87irCF6TEvUCqZU7dRwN0C91bQ5t/Y=",
+        "ref": "nixos-unstable",
+        "rev": "a349d4b3ce421fa2a68b233bf13609665ebf0884",
+        "revCount": 1139489,
         "type": "git",
         "url": "https://github.com/NixOS/nixpkgs.git"
       },
@@ -726,6 +750,7 @@
         "emacs-elfmt": "emacs-elfmt",
         "emacs-ghostel-dwim": "emacs-ghostel-dwim",
         "emacs-jieba-rs": "emacs-jieba-rs",
+        "emacs-mbtype": "emacs-mbtype",
         "emacs-overlay": "emacs-overlay",
         "emacs-proofread": "emacs-proofread",
         "emacs-tessera": "emacs-tessera",

@@ -12,6 +12,7 @@ let
     emacs-bs
     emacs-ghostel-dwim
     emacs-jieba-rs
+    emacs-mbtype
     emacs-overlay
     emacs-proofread
     emacs-tessera
@@ -178,6 +179,7 @@ in
             emacs-bs.overlays.default
             emacs-ghostel-dwim.overlays.default
             emacs-jieba-rs.overlays.default
+            emacs-mbtype.overlays.default
             emacs-overlay.overlays.default
             emacs-proofread.overlays.default
             emacs-tessera.overlays.default
@@ -357,6 +359,7 @@ in
             emacs-bs.overlays.default
             emacs-ghostel-dwim.overlays.default
             emacs-jieba-rs.overlays.default
+            emacs-mbtype.overlays.default
             emacs-overlay.overlays.default
             emacs-proofread.overlays.default
             emacs-tessera.overlays.default

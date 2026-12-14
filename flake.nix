@@ -144,6 +144,20 @@
       url = "git+https://github.com/brsvh/emacs-jieba-rs.git?ref=main";
     };
 
+    emacs-mbtype = {
+      inputs = {
+        flake-parts = {
+          follows = "flake-parts";
+        };
+
+        nixpkgs = {
+          follows = "nixpkgs";
+        };
+      };
+
+      url = "git+https://github.com/brsvh/emacs-mbtype.git?ref=main";
+    };
+
     emacs-overlay = {
       inputs = {
         nixpkgs = {
