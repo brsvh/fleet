@@ -10,7 +10,9 @@
 
   home = {
     packages = with pkgs; [
+      clippy
       rustc
+      rustfmt
     ];
   };
 }
