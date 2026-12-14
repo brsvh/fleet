@@ -91,7 +91,16 @@
   :config
   ;; Remove the left-edge status bar from every built-in modeline
   ;; template so the layout stays text-focused and visually quieter.
-  (doom-modeline-remove-segment 'bar 'all))
+  (doom-modeline-remove-segment 'bar 'all)
+
+  :hook
+  ;; Keep the panel highlight background from `mode-line-highlight'
+  ;; without inheriting its 1px border inside the padded modeline.
+  ((doom-modeline-mode-hook modus-themes-after-load-theme-hook)
+   .
+   (lambda ()
+     (when (facep 'doom-modeline-panel)
+       (set-face-attribute 'doom-modeline-panel nil :box nil)))))
 
 (use-package spacious-padding
   :commands (spacious-padding-mode)
