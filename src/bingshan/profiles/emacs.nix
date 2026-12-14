@@ -751,12 +751,12 @@ in
           org-noter
           org-ql
           org-super-agenda
-          paredit
           pass
           pdf-tools
           plz
           proofread
           proofread-popup
+          puni
           rainbow-delimiters
           recursion-indicator
           saveplace-pdf-view
@@ -765,7 +765,6 @@ in
           sly-macrostep
           sly-named-readtables
           sly-stepper
-          smartparens
           spacious-padding
           switch-window
           tabspaces

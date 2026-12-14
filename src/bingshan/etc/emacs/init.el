@@ -1591,6 +1591,11 @@
   ;; semantics or server behavior.
   (eglot-managed-mode-hook . eglot-booster-mode))
 
+(use-package elec-pair
+  :hook
+  ;; Automatically insert matching delimiters in programming buffers.
+  (prog-mode-hook . electric-pair-local-mode))
+
 (use-package eldoc-box
   :hook
   ;; Display `eldoc' documentation in a child frame near point on
@@ -1648,6 +1653,31 @@
    (lambda ()
      (setq-local comment-auto-fill-only-comments t))))
 
+(use-package puni
+  :bind
+  ( :map puni-mode-map
+    ;; Follow ParEdit bindings for structured sexp manipulation.
+    ("C-)" . puni-slurp-forward)
+    ("C-<right>" . puni-slurp-forward)
+    ("C-}" . puni-barf-forward)
+    ("C-<left>" . puni-barf-forward)
+    ("C-(" . puni-slurp-backward)
+    ("C-M-<left>" . puni-slurp-backward)
+    ("C-{" . puni-barf-backward)
+    ("C-M-<right>" . puni-barf-backward)
+    ("M-(" . puni-wrap-round)
+    ("M-s" . puni-splice)
+    ("M-<up>" . puni-splice-killing-backward)
+    ("M-<down>" . puni-splice-killing-forward)
+    ("M-r" . puni-raise)
+    ("M-S" . puni-split)
+    ("M-?" . puni-convolute))
+
+  :hook
+  ;; Keep delimiters balanced across programming buffers without
+  ;; language-specific paren modes.
+  (prog-mode-hook . puni-mode))
+
 (use-package rainbow-delimiters
   :hook
   ;; Colorful parentheses.
@@ -1657,16 +1687,6 @@
   :hook
   ;; Enable `auto-fill-mode' in Prog Mode buffers.
   (prog-mode-hook . auto-fill-mode))
-
-(use-package smartparens
-  :hook
-  ;; Automatic parentheses operating.
-  (prog-mode-hook . smartparens-mode))
-
-(use-package smartparens-config
-  :after (smartparens)
-
-  :demand t)
 
 (use-package subword
   :hook
@@ -1725,6 +1745,16 @@
   ;; completion available during expression-oriented editing.
   (lisp-mode-hook . corfu-mode))
 
+(use-package elec-pair
+  :hook
+  ;; Automatically insert matching delimiters in SLY REPL buffers.
+  (sly-mrepl-mode-hook . electric-pair-local-mode))
+
+(use-package puni
+  :hook
+  ;; Keep delimiters balanced in SLY REPL buffers.
+  (sly-mrepl-mode-hook . puni-mode))
+
 (use-package sly ;; (info "(sly) Top")
   :commands (sly sly-setup)
 
@@ -1763,12 +1793,6 @@
 ;;
 ;; Emacs Lisp Programs
 ;;
-
-(use-package paredit
-  :hook
-  ;; Enable structured editing to enforcing balanced parentheses and
-  ;; S-expression integrity by `paredit'.
-  (emacs-lisp-mode-hook . paredit-mode))
 
 (use-package pp
   :config
@@ -2027,6 +2051,11 @@
 ;; Scheme Programs
 ;;
 
+(use-package elec-pair
+  :hook
+  ;; Automatically insert matching delimiters in Geiser REPL buffers.
+  (geiser-repl-mode-hook . electric-pair-local-mode))
+
 (use-package geiser-repl ;; (info "(geiser) Top")
   :after (bs-lib)
 
@@ -2044,6 +2073,11 @@
   :hook
   ;; Expand Scheme macros through Geiser in REPL buffers.
   (geiser-repl-mode-hook . macrostep-geiser-setup))
+
+(use-package puni
+  :hook
+  ;; Keep delimiters balanced in Geiser REPL buffers.
+  (geiser-repl-mode-hook . puni-mode))
 
 
 
