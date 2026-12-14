@@ -9,6 +9,7 @@ let
     mkIf
     mkMerge
     mkOption
+    optionalString
     pathExists
     types
     ;
@@ -73,11 +74,18 @@ in
 
       compileElisp =
         source: file:
+        let
+          extraArgs = optionalString (
+            file == "init.el" && cfg.extraConfig != ""
+          ) "--load default";
+        in
         runCommandLocal "emacs-${file}-byte-code" { } ''
+          export HOME="$TMPDIR"
           cp ${source} ${file}
           ${cfg.finalPackage}/bin/emacs \
             --batch \
             --quick \
+            ${extraArgs} \
             --funcall batch-byte-compile \
             ${file}
           mkdir -p $out
