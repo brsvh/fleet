@@ -44,13 +44,21 @@ let
       '';
 
       slantTest = optionalString (slant != null) ''
-        <test name="slant" compare="${slant.compare}">
+        <test${
+          optionalString (
+            slant ? qual
+          ) " qual=\"${slant.qual}\""
+        } name="slant" compare="${slant.compare}">
           <const>${slant.value}</const>
         </test>
       '';
 
       weightTest = optionalString (weight != null) ''
-        <test name="weight" compare="${weight.compare}">
+        <test${
+          optionalString (
+            weight ? qual
+          ) " qual=\"${weight.qual}\""
+        } name="weight" compare="${weight.compare}">
           <const>${weight.value}</const>
         </test>
       '';
@@ -69,6 +77,15 @@ let
         </edit>
       </match>
     '';
+
+  mkDeleteGenericFamilyRule = family: ''
+    <match target="pattern">
+      <test name="family" compare="eq">
+        <string>${family}</string>
+      </test>
+      <edit name="genericfamily" mode="delete"/>
+    </match>
+  '';
 
   mkNoObliqueRule = family: ''
     <match target="font">
@@ -234,8 +251,11 @@ let
     "Segoe UI Emoji"
   ];
 
+  # Match roman/regular defaults even when callers omit `slant' or
+  # `weight' from the Fontconfig pattern (before FcDefaultSubstitute).
   romanSlant = {
     compare = "eq";
+    qual = "all";
     value = "roman";
   };
 
@@ -246,6 +266,7 @@ let
 
   regularWeight = {
     compare = "less";
+    qual = "all";
     value = "demibold";
   };
 
@@ -253,6 +274,16 @@ let
     compare = "more_eq";
     value = "demibold";
   };
+
+  # Clear inferred `genericfamily' once our primary families are in the
+  # pattern so Fontconfig 2.18+ does not rank `genericfamily'-tagged
+  # system CJK fonts (such as MS Gothic) ahead of our CJK fallbacks.
+  primaryFamilies = [
+    "Concourse 4"
+    "Equity A"
+    "Triplicate A Code"
+    "Triplicate A Code Caps"
+  ];
 
   patternRules = [
     # Monospace: Triplicate A Code
@@ -590,6 +621,7 @@ let
           <description>Configure CJK fallbacks and upright emphasis rules</description>
       ''
     ]
+    ++ map mkDeleteGenericFamilyRule primaryFamilies
     ++ map mkAppendRule patternRules
     ++ map mkNoObliqueRule noObliqueFamilies
     ++ map mkNoEmboldenRule noEmboldenFamilies
