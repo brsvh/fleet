@@ -8,6 +8,8 @@
 }:
 let
   inherit (lib)
+    concatMapStringsSep
+    concatStringsSep
     filesystem
     filter
     getExe'
@@ -16,6 +18,7 @@ let
     map
     mkForce
     nameValuePair
+    optionalString
     pipe
     removePrefix
     removeSuffix
@@ -24,6 +27,576 @@ let
   inherit (pkgs)
     fontconfig
     ;
+
+  mkAppendRule =
+    {
+      family,
+      fallbacks,
+      lang ? null,
+      slant ? null,
+      weight ? null,
+    }:
+    let
+      langTest = optionalString (lang != null) ''
+        <test name="lang" compare="contains">
+          <string>${lang}</string>
+        </test>
+      '';
+
+      slantTest = optionalString (slant != null) ''
+        <test name="slant" compare="${slant.compare}">
+          <const>${slant.value}</const>
+        </test>
+      '';
+
+      weightTest = optionalString (weight != null) ''
+        <test name="weight" compare="${weight.compare}">
+          <const>${weight.value}</const>
+        </test>
+      '';
+
+      familyNodes = concatMapStringsSep "\n" (
+        name: "      <string>${name}</string>"
+      ) fallbacks;
+    in
+    ''
+      <match target="pattern">
+        ${langTest}${weightTest}${slantTest}<test name="family" compare="eq">
+          <string>${family}</string>
+        </test>
+        <edit name="family" mode="append" binding="same">
+      ${familyNodes}
+        </edit>
+      </match>
+    '';
+
+  mkNoObliqueRule = family: ''
+    <match target="font">
+      <test name="family" compare="eq">
+        <string>${family}</string>
+      </test>
+      <test target="pattern" name="slant" compare="not_eq">
+        <const>roman</const>
+      </test>
+      <edit name="slant" mode="assign">
+        <const>oblique</const>
+      </edit>
+    </match>
+  '';
+
+  mkNoEmboldenRule = family: ''
+    <match target="font">
+      <test name="family" compare="eq">
+        <string>${family}</string>
+      </test>
+      <test target="pattern" name="weight" compare="more_eq">
+        <const>bold</const>
+      </test>
+      <edit name="weight" mode="assign">
+        <const>bold</const>
+      </edit>
+      <edit name="embolden" mode="assign">
+        <bool>false</bool>
+      </edit>
+    </match>
+  '';
+
+  # Keep Hangul-free Chinese primaries before Korean fonts, and keep Korean
+  # primaries ahead of fonts with partial/full Hangul coverage (Gen*2 JP,
+  # LXGW WenKai) so untagged Korean text stays consistent while preserving
+  # zh > ja > ko priority for shared Hanzi and punctuation.
+  monoRegular = [
+    "寒蝉锦书宋Text"
+    "LXGW Neo ZhiSong"
+    "LXGW Neo ZhiSong Plus"
+    "寒蝉锦书明朝JP"
+    "KoPubBatang"
+    "MaruBuri"
+    "GenYoMin2 JP"
+    "LXGW WenKai Mono GB"
+    "LXGW WenKai Mono"
+    "Fusion Kai J"
+    "LXGW WenKai Mono KR"
+    "Segoe UI Emoji"
+  ];
+
+  monoBold = [
+    "寒蝉锦书宋"
+    "LXGW Neo ZhiSong"
+    "LXGW Neo ZhiSong Plus"
+    "寒蝉锦书明朝JP"
+    "KoPubBatang"
+    "MaruBuri"
+    "GenYoMin2 JP"
+    "LXGW WenKai Mono GB"
+    "LXGW WenKai Mono"
+    "Fusion Kai J"
+    "LXGW WenKai Mono KR"
+    "Segoe UI Emoji"
+  ];
+
+  monoItalic = [
+    "LXGW WenKai Mono GB"
+    "LXGW WenKai Mono"
+    "Klee"
+    "Fusion Kai J"
+    "LXGW WenKai Mono KR"
+    "LXGW Neo ZhiSong"
+    "LXGW Neo ZhiSong Plus"
+    "GenYoMin2 JP"
+    "MaruBuri"
+    "Segoe UI Emoji"
+  ];
+
+  sansRegular = [
+    "LXGW 975 Hei SC"
+    "LXGW Neo XiHei Screen"
+    "KoPubDotum"
+    "NanumSquare Neo"
+    "GenKiGothic2 JP"
+    "GenYoGothic2 JP"
+    "LXGW Neo XiHei Screen Full"
+    "Segoe UI Emoji"
+  ];
+
+  sansItalic = [
+    "ChillRoundF"
+    "LXGW Neo XiHei Screen"
+    "조선굴림체"
+    "NanumSquare Neo"
+    "GenSenRounded2 JP"
+    "GenYoGothic2 JP"
+    "LXGW Neo XiHei Screen Full"
+    "Segoe UI Emoji"
+  ];
+
+  serifRegular = [
+    "寒蝉锦书宋Text"
+    "LXGW Neo ZhiSong"
+    "LXGW Neo ZhiSong Plus"
+    "寒蝉锦书明朝JP"
+    "KoPubBatang"
+    "MaruBuri"
+    "GenYoMin2 JP"
+    "LXGW WenKai GB"
+    "LXGW WenKai"
+    "Fusion Kai J"
+    "Segoe UI Emoji"
+  ];
+
+  serifBold = [
+    "寒蝉锦书宋"
+    "LXGW Neo ZhiSong"
+    "LXGW Neo ZhiSong Plus"
+    "寒蝉锦书明朝JP"
+    "KoPubBatang"
+    "MaruBuri"
+    "GenYoMin2 JP"
+    "LXGW WenKai GB"
+    "LXGW WenKai"
+    "Fusion Kai J"
+    "Segoe UI Emoji"
+  ];
+
+  serifItalic = [
+    "ChillKai"
+    "YuKyokasho Yoko"
+    "Fusion Kai J"
+    "조선궁서체"
+    "MaruBuri"
+    "LXGW WenKai GB"
+    "LXGW WenKai"
+    "LXGW Neo ZhiSong"
+    "LXGW Neo ZhiSong Plus"
+    "GenYoMin2 JP"
+    "Segoe UI Emoji"
+  ];
+
+  capsRegular = [
+    "寒蝉锦书宋Text"
+    "LXGW Neo ZhiSong"
+    "LXGW Neo ZhiSong Plus"
+    "寒蝉锦书明朝JP"
+    "KoPubBatang"
+    "MaruBuri"
+    "GenYoMin2 JP"
+    "Segoe UI Emoji"
+  ];
+
+  capsBold = [
+    "寒蝉锦书宋"
+    "LXGW Neo ZhiSong"
+    "LXGW Neo ZhiSong Plus"
+    "寒蝉锦书明朝JP"
+    "KoPubBatang"
+    "MaruBuri"
+    "GenYoMin2 JP"
+    "Segoe UI Emoji"
+  ];
+
+  romanSlant = {
+    compare = "eq";
+    value = "roman";
+  };
+
+  italicSlant = {
+    compare = "not_eq";
+    value = "roman";
+  };
+
+  regularWeight = {
+    compare = "less";
+    value = "demibold";
+  };
+
+  boldWeight = {
+    compare = "more_eq";
+    value = "demibold";
+  };
+
+  patternRules = [
+    # Monospace: Triplicate A Code
+    {
+      fallbacks = monoRegular;
+      family = "Triplicate A Code";
+      slant = romanSlant;
+      weight = regularWeight;
+    }
+    {
+      fallbacks = [
+        "寒蝉锦书明朝JP"
+        "GenYoMin2 JP"
+        "Fusion Kai J"
+      ];
+
+      family = "Triplicate A Code";
+      lang = "ja";
+      slant = romanSlant;
+      weight = regularWeight;
+    }
+    {
+      fallbacks = [
+        "KoPubBatang"
+        "MaruBuri"
+        "LXGW WenKai Mono KR"
+      ];
+
+      family = "Triplicate A Code";
+      lang = "ko";
+      slant = romanSlant;
+      weight = regularWeight;
+    }
+    {
+      fallbacks = monoBold;
+      family = "Triplicate A Code";
+      slant = romanSlant;
+      weight = boldWeight;
+    }
+    {
+      fallbacks = [
+        "寒蝉锦书明朝JP"
+        "GenYoMin2 JP"
+        "Fusion Kai J"
+      ];
+
+      family = "Triplicate A Code";
+      lang = "ja";
+      slant = romanSlant;
+      weight = boldWeight;
+    }
+    {
+      fallbacks = [
+        "KoPubBatang"
+        "MaruBuri"
+        "LXGW WenKai Mono KR"
+      ];
+
+      family = "Triplicate A Code";
+      lang = "ko";
+      slant = romanSlant;
+      weight = boldWeight;
+    }
+    {
+      fallbacks = monoItalic;
+      family = "Triplicate A Code";
+      slant = italicSlant;
+    }
+    {
+      fallbacks = [
+        "Klee"
+        "Fusion Kai J"
+        "GenYoMin2 JP"
+      ];
+
+      family = "Triplicate A Code";
+      lang = "ja";
+      slant = italicSlant;
+    }
+    {
+      fallbacks = [
+        "LXGW WenKai Mono KR"
+        "MaruBuri"
+      ];
+
+      family = "Triplicate A Code";
+      lang = "ko";
+      slant = italicSlant;
+    }
+
+    # Sans: Concourse 4
+    {
+      fallbacks = sansRegular;
+      family = "Concourse 4";
+      slant = romanSlant;
+    }
+    {
+      fallbacks = [
+        "GenKiGothic2 JP"
+        "GenYoGothic2 JP"
+      ];
+
+      family = "Concourse 4";
+      lang = "ja";
+      slant = romanSlant;
+    }
+    {
+      fallbacks = [
+        "KoPubDotum"
+        "NanumSquare Neo"
+      ];
+
+      family = "Concourse 4";
+      lang = "ko";
+      slant = romanSlant;
+    }
+    {
+      fallbacks = sansItalic;
+      family = "Concourse 4";
+      slant = italicSlant;
+    }
+    {
+      fallbacks = [
+        "GenSenRounded2 JP"
+        "GenYoGothic2 JP"
+      ];
+
+      family = "Concourse 4";
+      lang = "ja";
+      slant = italicSlant;
+    }
+    {
+      fallbacks = [
+        "조선굴림체"
+        "NanumSquare Neo"
+      ];
+
+      family = "Concourse 4";
+      lang = "ko";
+      slant = italicSlant;
+    }
+
+    # Serif: Equity A
+    {
+      fallbacks = serifRegular;
+      family = "Equity A";
+      slant = romanSlant;
+      weight = regularWeight;
+    }
+    {
+      fallbacks = [
+        "寒蝉锦书明朝JP"
+        "GenYoMin2 JP"
+        "Fusion Kai J"
+      ];
+
+      family = "Equity A";
+      lang = "ja";
+      slant = romanSlant;
+      weight = regularWeight;
+    }
+    {
+      fallbacks = [
+        "KoPubBatang"
+        "MaruBuri"
+      ];
+
+      family = "Equity A";
+      lang = "ko";
+      slant = romanSlant;
+      weight = regularWeight;
+    }
+    {
+      fallbacks = serifBold;
+      family = "Equity A";
+      slant = romanSlant;
+      weight = boldWeight;
+    }
+    {
+      fallbacks = [
+        "寒蝉锦书明朝JP"
+        "GenYoMin2 JP"
+        "Fusion Kai J"
+      ];
+
+      family = "Equity A";
+      lang = "ja";
+      slant = romanSlant;
+      weight = boldWeight;
+    }
+    {
+      fallbacks = [
+        "KoPubBatang"
+        "MaruBuri"
+      ];
+
+      family = "Equity A";
+      lang = "ko";
+      slant = romanSlant;
+      weight = boldWeight;
+    }
+    {
+      fallbacks = serifItalic;
+      family = "Equity A";
+      slant = italicSlant;
+    }
+    {
+      fallbacks = [
+        "YuKyokasho Yoko"
+        "Fusion Kai J"
+        "GenYoMin2 JP"
+      ];
+
+      family = "Equity A";
+      lang = "ja";
+      slant = italicSlant;
+    }
+    {
+      fallbacks = [
+        "조선궁서체"
+        "MaruBuri"
+      ];
+
+      family = "Equity A";
+      lang = "ko";
+      slant = italicSlant;
+    }
+
+    # Caps: Triplicate A Code Caps (upright across all slants)
+    {
+      fallbacks = capsRegular;
+      family = "Triplicate A Code Caps";
+      weight = regularWeight;
+    }
+    {
+      fallbacks = [
+        "寒蝉锦书明朝JP"
+        "GenYoMin2 JP"
+      ];
+
+      family = "Triplicate A Code Caps";
+      lang = "ja";
+      weight = regularWeight;
+    }
+    {
+      fallbacks = [
+        "KoPubBatang"
+        "MaruBuri"
+      ];
+
+      family = "Triplicate A Code Caps";
+      lang = "ko";
+      weight = regularWeight;
+    }
+    {
+      fallbacks = capsBold;
+      family = "Triplicate A Code Caps";
+      weight = boldWeight;
+    }
+    {
+      fallbacks = [
+        "寒蝉锦书明朝JP"
+        "GenYoMin2 JP"
+      ];
+
+      family = "Triplicate A Code Caps";
+      lang = "ja";
+      weight = boldWeight;
+    }
+    {
+      fallbacks = [
+        "KoPubBatang"
+        "MaruBuri"
+      ];
+
+      family = "Triplicate A Code Caps";
+      lang = "ko";
+      weight = boldWeight;
+    }
+  ];
+
+  # Prevent 90-synthetic.conf (loaded after 50-user.conf) from applying
+  # artificial oblique shear to upright CJK faces and Triplicate A Code Caps.
+  noObliqueFamilies = [
+    "ChillKai"
+    "ChillRoundF"
+    "Fusion Kai J"
+    "GenKiGothic2 JP"
+    "GenSenRounded2 JP"
+    "GenYoGothic2 JP"
+    "GenYoMin2 JP"
+    "Klee"
+    "KoPubBatang"
+    "KoPubDotum"
+    "LXGW 975 Hei SC"
+    "LXGW Neo XiHei Screen"
+    "LXGW Neo XiHei Screen Full"
+    "LXGW Neo ZhiSong"
+    "LXGW Neo ZhiSong Plus"
+    "LXGW WenKai"
+    "LXGW WenKai GB"
+    "LXGW WenKai Mono"
+    "LXGW WenKai Mono GB"
+    "LXGW WenKai Mono KR"
+    "MaruBuri"
+    "NanumSquare Neo"
+    "Triplicate A Code Caps"
+    "YuKyokasho Yoko"
+    "寒蝉锦书明朝JP"
+    "寒蝉锦书宋"
+    "寒蝉锦书宋Text"
+    "조선궁서체"
+    "조선굴림체"
+  ];
+
+  # Keep italic/bold-italic calligraphy and rounded faces at their natural
+  # Regular or Medium weights instead of synthetic emboldening.
+  noEmboldenFamilies = [
+    "ChillKai"
+    "LXGW WenKai"
+    "LXGW WenKai GB"
+    "LXGW WenKai Mono"
+    "LXGW WenKai Mono GB"
+    "LXGW WenKai Mono KR"
+    "조선궁서체"
+    "조선굴림체"
+  ];
+
+  cjkFamiliesXml = concatStringsSep "\n" (
+    [
+      ''
+        <?xml version="1.0"?>
+        <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+        <fontconfig>
+          <description>Configure CJK fallbacks and upright emphasis rules</description>
+      ''
+    ]
+    ++ map mkAppendRule patternRules
+    ++ map mkNoObliqueRule noObliqueFamilies
+    ++ map mkNoEmboldenRule noEmboldenFamilies
+    ++ [
+      "</fontconfig>"
+    ]
+  );
 in
 {
   imports = [
@@ -34,65 +607,10 @@ in
   fonts = {
     fontconfig = {
       configFile = {
-        chinese-families = {
+        cjk-families = {
           enable = true;
           priority = 60;
-
-          text = ''
-            <?xml version="1.0"?>
-            <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
-            <fontconfig>
-              <description>Prefer Chinese families</description>
-
-              <match target="pattern">
-                <test name="lang" compare="contains">
-                  <string>zh-cn</string>
-                </test>
-                <test name="family" compare="eq">
-                  <string>sans-serif</string>
-                </test>
-                <edit name="family" mode="prepend" binding="strong">
-                  <string>Microsoft YaHei UI</string>
-                  <string>Microsoft YaHei</string>
-                  <string>Segoe UI Variable Text</string>
-                  <string>Segoe UI</string>
-                  <string>Segoe UI Emoji</string>
-                </edit>
-              </match>
-
-              <match target="pattern">
-                <test name="lang" compare="contains">
-                  <string>zh-tw</string>
-                </test>
-                <test name="family" compare="eq">
-                  <string>sans-serif</string>
-                </test>
-                <edit name="family" mode="prepend" binding="strong">
-                  <string>Microsoft JhengHei UI</string>
-                  <string>Microsoft JhengHei</string>
-                  <string>Segoe UI Variable Text</string>
-                  <string>Segoe UI</string>
-                  <string>Segoe UI Emoji</string>
-                </edit>
-              </match>
-
-              <match target="pattern">
-                <test name="lang" compare="contains">
-                  <string>zh-hk</string>
-                </test>
-                <test name="family" compare="eq">
-                  <string>sans-serif</string>
-                </test>
-                <edit name="family" mode="prepend" binding="strong">
-                  <string>Microsoft JhengHei UI</string>
-                  <string>Microsoft JhengHei</string>
-                  <string>Segoe UI Variable Text</string>
-                  <string>Segoe UI</string>
-                  <string>Segoe UI Emoji</string>
-                </edit>
-              </match>
-            </fontconfig>
-          '';
+          text = cjkFamiliesXml;
         };
 
         metric-unaliases = {
@@ -136,26 +654,17 @@ in
 
         monospace = [
           "Triplicate A Code"
-          "Consolas"
-          "Cascadia Mono"
-          "Courier New"
-          "NSimSun"
           "Segoe UI Emoji"
         ];
 
         sansSerif = [
-          "Segoe UI Variable"
-          "Segoe UI"
-          "Microsoft YaHei UI"
-          "Microsoft YaHei"
+          "Concourse 4"
           "Segoe UI Emoji"
         ];
 
         serif = [
-          "Georgia"
-          "Times New Roman"
-          "SimSun"
-          "PMingLiU"
+          "Equity A"
+          "Segoe UI Emoji"
         ];
       };
 
@@ -165,7 +674,28 @@ in
 
   home = {
     packages = with pkgs; [
+      applePackages.klee
+      applePackages.yu-kyokasho
+      buttaiwanPackages.genkigothic2-jp
+      buttaiwanPackages.gensenrounded2-jp
+      buttaiwanPackages.genyogothic2-jp
+      buttaiwanPackages.genyomin2-jp
       cascadia-code
+      chilltypePackages.chill-jinshu-mincho-jp
+      chilltypePackages.chill-jinshu-song
+      chilltypePackages.chill-kai
+      chilltypePackages.chill-round-f
+      chosunPackages.chosun-gulim
+      chosunPackages.chosun-gungseo
+      kopusPackages.kopub-batang
+      kopusPackages.kopub-dotum
+      lxgwPackages."975-hei-sc"
+      lxgwPackages.fusionkai-j
+      lxgwPackages.neo-zhisong
+      lxgwPackages.neoxihei-screen
+      lxgwPackages.wenkai
+      lxgwPackages.wenkai-gb
+      lxgwPackages.wenkai-kr
       microsoftPackages.arial
       microsoftPackages.bahnschrift
       microsoftPackages.calibri
@@ -227,6 +757,8 @@ in
       microsoftPackages.webdings
       microsoftPackages.wingdings
       microsoftPackages.yu-gothic
+      naverPackages.maru-buri
+      naverPackages.nanum-square-neo
     ];
 
     sessionVariables = {
