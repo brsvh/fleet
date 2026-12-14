@@ -1874,6 +1874,32 @@
 
 
 ;;
+;; Lean Programs
+;;
+
+(use-package cape
+  :hook
+  ;; Remove `cape-abbrev' in `nael-mode' because Nael abbrev tables
+  ;; use the `:regexp' property and provide `nael-abbrev-capf'
+  ;; instead.
+  (nael-mode-hook
+   .
+   (lambda ()
+     (remove-hook 'completion-at-point-functions #'cape-abbrev t))))
+
+(use-package eglot
+  :hook
+  ;; Automatically start or reuse an `eglot' session for Lean buffers.
+  (nael-mode-hook . eglot-ensure))
+
+(use-package nael
+  :mode
+  ;; Associate Lean source files with `nael-mode'.
+  ("\\.lean\\'" . nael-mode))
+
+
+
+;;
 ;; Nix Programs
 ;;
 
