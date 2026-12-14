@@ -401,6 +401,9 @@ in
       poppler-utils
       pyright
       ripgrep
+      rust-analyzer
+      taplo
+      tombi
       typescript
       unzip
       vscode-json-languageserver
