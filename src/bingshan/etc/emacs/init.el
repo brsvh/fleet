@@ -1979,6 +1979,29 @@
 
 
 ;;
+;; Rust Programs
+;;
+
+(use-package eglot
+  :hook
+  ;; Automatically start or reuse an `eglot' session for Rust buffers.
+  (rust-ts-mode-hook . eglot-ensure)
+
+  ;; Run Clippy for diagnostics through `rust-analyzer'.
+  (rust-ts-mode-hook
+   .
+   (lambda ()
+     (setq-local eglot-workspace-configuration
+                 '(:rust-analyzer (:check (:command "clippy")))))))
+
+(use-package rust-ts-mode
+  :mode
+  ;; Associate Rust source files with `rust-ts-mode'.
+  ("\\.rs\\'" . rust-ts-mode))
+
+
+
+;;
 ;; Scheme Programs
 ;;
 
@@ -1999,6 +2022,34 @@
   :hook
   ;; Expand Scheme macros through Geiser in REPL buffers.
   (geiser-repl-mode-hook . macrostep-geiser-setup))
+
+
+
+;;
+;; TOML Programs
+;;
+
+(use-package apheleia
+  :hook
+  ;; `toml-ts-mode' derives from Text Mode, so enable save formatting
+  ;; explicitly.
+  (toml-ts-mode-hook . apheleia-mode))
+
+(use-package corfu
+  :hook
+  ;; `toml-ts-mode' derives from Text Mode, so enable completion
+  ;; explicitly.
+  (toml-ts-mode-hook . corfu-mode))
+
+(use-package eglot
+  :hook
+  ;; Automatically start or reuse an `eglot' session for TOML buffers.
+  (toml-ts-mode-hook . eglot-ensure))
+
+(use-package toml-ts-mode
+  :mode
+  ;; Associate TOML configuration files with `toml-ts-mode'.
+  ("\\.toml\\'" . toml-ts-mode))
 
 
 
