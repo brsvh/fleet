@@ -389,6 +389,7 @@ in
       clang-tools
       codesearch
       curl
+      elan
       emacs-lsp-booster
       haskell-language-server
       hunspell
@@ -728,6 +729,7 @@ in
           modus-themes
           mu4e
           mwim
+          nael
           nerd-icons
           nerd-icons-corfu
           nerd-icons-dired
