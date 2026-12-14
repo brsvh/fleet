@@ -3188,12 +3188,6 @@
     ;; create one.
     ("s" . ghostel-dwim)))
 
-(use-package shell-maker
-  :custom
-  ;; Keep `shell-maker' state beneath the shared Emacs state directory
-  ;; instead of scattering generated files into project trees.
-  (shell-maker-root-path (bs-path* bs-state-directory)))
-
 (use-package with-editor
   :bind
   ( :map global-map
@@ -4917,6 +4911,7 @@
 
 (use-package org-gtd
   :defines (org-gtd-update-ack)
+  :no-require t
 
   :preface
   ;; Acknowledge the required `org-gtd' 4.x upgrade steps up front so
