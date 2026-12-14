@@ -703,6 +703,7 @@ in
           embark
           embark-consult
           envrc
+          expreg
           flymake-popon
           form-feed
           geiser

@@ -482,6 +482,17 @@
   ;; When typing with a selected region, replace it directly.
   (bs-first-buffer-hook . delete-selection-mode))
 
+(use-package expreg
+  :bind
+  ( :map global-map
+    ;; Expand the active region outward by Tree-sitter AST or syntax
+    ;; units.
+    ("C-=" . expreg-expand)
+
+    ;; Contract the active region back through previous `expreg'
+    ;; expansion steps.
+    ("C-M-=" . expreg-contract)))
+
 
 
 ;;
