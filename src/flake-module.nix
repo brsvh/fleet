@@ -7,6 +7,19 @@
   ...
 }:
 let
+  fleet-lib = self.lib;
+
+  inherit (fleet-lib.importers)
+    collect
+    ;
+
+  inherit (fleet-lib.transformers)
+    excludeTopLevelDirs
+    filterNix
+    removeExtension
+    removeInternalPath
+    ;
+
   inherit (inputs)
     chinese-fonts-overlay
     emacs-bs
@@ -24,37 +37,14 @@ let
     nixpkgs
     ;
 
-  inherit (fleet-lib.importers)
-    collect
-    ;
-
-  inherit (fleet-lib.transformers)
-    excludeTopLevelDirs
-    filterNix
-    removeExtension
-    removeInternalPath
-    ;
-
   inherit (lib)
+    attrNames
     attrValues
-    mkIf
+    genAttrs
+    map
     pipe
     removeAttrs
     ;
-
-  fleet-lib = self.lib;
-
-  home = collect (projectRoot + /src/home) [
-    filterNix
-    removeExtension
-    removeInternalPath
-  ];
-
-  system = collect (projectRoot + /src/system) [
-    filterNix
-    removeExtension
-    removeInternalPath
-  ];
 
   fleet = collect (projectRoot + /src) [
     (excludeTopLevelDirs [
@@ -64,40 +54,28 @@ let
     removeExtension
   ];
 
-  bingshanUser =
-    {
-      config,
-      ...
-    }:
-    {
-      imports = [
-        fleet.bingshan.user
-      ];
+  home = collect (projectRoot + /src/home) [
+    filterNix
+    removeExtension
+    removeInternalPath
+  ];
 
-      systemd = {
-        services = {
-          home-manager-bingshan =
-            mkIf config.services.gvfs.enable
-              {
-                environment = {
-                  # Keep boot-time activation from starting session-scoped GVFS.
-                  GIO_USE_VFS = "local";
-                };
-              };
-        };
-      };
-
-      users = {
-        users = {
-          bingshan = {
-            extraGroups = [
-              "kvm"
-              "libvirtd"
-            ];
-          };
-        };
-      };
-    };
+  overlays = [
+    chinese-fonts-overlay.overlays.default
+    emacs-bs.overlays.default
+    emacs-ghostel-dwim.overlays.default
+    emacs-jieba-rs.overlays.default
+    emacs-mbtype.overlays.default
+    emacs-overlay.overlays.default
+    emacs-proofread.overlays.default
+    emacs-tessera.overlays.default
+    gnome-shell-theme-modus.overlays.default
+    infix.overlays.default
+    infix.overlays.emacs-packages
+    llm-agents.overlays.shared-nixpkgs
+    modus-gtk-theme.overlays.default
+    modus-kde.overlays.default
+  ];
 
   profilesToList =
     profiles:
@@ -110,6 +88,78 @@ let
       )
       attrValues
     ];
+
+  system = collect (projectRoot + /src/system) [
+    filterNix
+    removeExtension
+    removeInternalPath
+  ];
+
+  mkHome =
+    name:
+    let
+      entry = fleet.${name};
+    in
+    {
+      inherit (entry)
+        home
+        ;
+
+      profiles = profilesToList (entry.profiles or { });
+
+      specialArgs = {
+        ${name} = entry;
+      };
+    };
+
+  mkSystem =
+    name: users:
+    let
+      entry = fleet.${name};
+      userNames = attrNames users;
+    in
+    {
+      inherit
+        users
+        ;
+
+      inherit (entry)
+        system
+        ;
+
+      profiles = profilesToList entry.profiles;
+
+      specialArgs =
+        genAttrs userNames (user: fleet.${user})
+        // {
+          ${name} = entry;
+        };
+    };
+
+  mkUser =
+    name: specialProfiles:
+    let
+      baseHome = config.configurations.home.${name};
+      entry = fleet.${name};
+    in
+    {
+      inherit (entry)
+        user
+        ;
+
+      home =
+        if specialProfiles == [ ] then
+          baseHome
+        else
+          baseHome
+          // {
+            profiles =
+              baseHome.profiles
+              ++ map (
+                profile: entry.special-profiles.${profile}
+              ) specialProfiles;
+          };
+    };
 in
 {
   imports = [
@@ -118,79 +168,20 @@ in
 
   configurations = {
     home = {
-      archive = {
-        inherit (fleet.archive)
-          home
-          ;
-      };
-
-      bingshan = {
-        inherit (fleet.bingshan)
-          home
-          ;
-
-        profiles = profilesToList fleet.bingshan.profiles;
-
-        specialArgs = {
-          inherit (fleet)
-            bingshan
-            ;
-        };
-      };
-
-      ops = {
-        inherit (fleet.ops)
-          home
-          ;
-
-        profiles = profilesToList fleet.ops.profiles;
-
-        specialArgs = {
-          inherit (fleet)
-            ops
-            ;
-        };
-      };
-
-      root = {
-        inherit (fleet.root)
-          home
-          ;
-
-        profiles = profilesToList fleet.root.profiles;
-
-        specialArgs = {
-          inherit (fleet)
-            root
-            ;
-        };
-      };
+      archive = mkHome "archive";
+      bingshan = mkHome "bingshan";
 
       global = {
         nixpkgs = {
+          inherit
+            overlays
+            ;
+
           config = {
             allowUnfree = true;
           };
 
           input = nixpkgs;
-
-          overlays = [
-            chinese-fonts-overlay.overlays.default
-            emacs-bs.overlays.default
-            emacs-ghostel-dwim.overlays.default
-            emacs-jieba-rs.overlays.default
-            emacs-mbtype.overlays.default
-            emacs-overlay.overlays.default
-            emacs-proofread.overlays.default
-            emacs-tessera.overlays.default
-            gnome-shell-theme-modus.overlays.default
-            infix.overlays.default
-            infix.overlays.emacs-packages
-            llm-agents.overlays.shared-nixpkgs
-            modus-gtk-theme.overlays.default
-            modus-kde.overlays.default
-          ];
-
           system = "x86_64-linux";
         };
 
@@ -199,168 +190,41 @@ in
             home
             inputs
             ;
-
-          inherit (fleet)
-            azaleoid
-            bingshan
-            ops
-            root
-            ;
         };
       };
+
+      ops = mkHome "ops";
+      root = mkHome "root";
     };
 
     system = {
-      azaleoid = {
-        inherit (fleet.azaleoid)
-          system
-          ;
-
-        profiles = profilesToList fleet.azaleoid.profiles;
-
-        users = {
-          bingshan = {
-            home = config.configurations.home.bingshan // {
-              profiles =
-                config.configurations.home.bingshan.profiles
-                ++ [
-                  fleet.bingshan.special-profiles.gnome
-                ];
-            };
-
-            user = bingshanUser;
-          };
-
-          root = {
-            inherit (fleet.root)
-              user
-              ;
-
-            home = config.configurations.home.root;
-          };
-        };
+      azaleoid = mkSystem "azaleoid" {
+        bingshan = mkUser "bingshan" [ "gnome" ];
+        root = mkUser "root" [ ];
       };
 
-      camellia = {
-        inherit (fleet.camellia)
-          system
-          ;
-
-        profiles = profilesToList fleet.camellia.profiles;
-
-        users = {
-          archive = {
-            inherit (fleet.archive)
-              user
-              ;
-
-            home = config.configurations.home.archive;
-          };
-
-          ops = {
-            inherit (fleet.ops)
-              user
-              ;
-
-            home = config.configurations.home.ops;
-          };
-
-          root = {
-            inherit (fleet.root)
-              user
-              ;
-
-            home = config.configurations.home.root;
-          };
-        };
+      camellia = mkSystem "camellia" {
+        archive = mkUser "archive" [ ];
+        ops = mkUser "ops" [ ];
+        root = mkUser "root" [ ];
       };
 
-      erythron = {
-        inherit (fleet.erythron)
-          system
-          ;
-
-        profiles = profilesToList fleet.erythron.profiles;
-
-        users = {
-          bingshan = {
-            home = config.configurations.home.bingshan // {
-              profiles =
-                config.configurations.home.bingshan.profiles
-                ++ [
-                  fleet.bingshan.special-profiles.gnome
-                ];
-            };
-
-            user = bingshanUser;
-          };
-
-          root = {
-            inherit (fleet.root)
-              user
-              ;
-
-            home = config.configurations.home.root;
-          };
-        };
-      };
-
-      magnolia = {
-        inherit (fleet.magnolia)
-          system
-          ;
-
-        profiles = profilesToList fleet.magnolia.profiles;
-
-        users = {
-          bingshan = {
-            home = config.configurations.home.bingshan // {
-              profiles =
-                config.configurations.home.bingshan.profiles
-                ++ [
-                  fleet.bingshan.special-profiles.nvidia
-                  fleet.bingshan.special-profiles.plasma
-                  fleet.bingshan.special-profiles.steam
-                ];
-            };
-
-            user = bingshanUser;
-          };
-
-          root = {
-            inherit (fleet.root)
-              user
-              ;
-
-            home = config.configurations.home.root;
-          };
-        };
+      erythron = mkSystem "erythron" {
+        bingshan = mkUser "bingshan" [ "gnome" ];
+        root = mkUser "root" [ ];
       };
 
       global = {
         nixpkgs = {
+          inherit
+            overlays
+            ;
+
           config = {
             allowUnfree = true;
           };
 
           input = nixpkgs;
-
-          overlays = [
-            chinese-fonts-overlay.overlays.default
-            emacs-bs.overlays.default
-            emacs-ghostel-dwim.overlays.default
-            emacs-jieba-rs.overlays.default
-            emacs-mbtype.overlays.default
-            emacs-overlay.overlays.default
-            emacs-proofread.overlays.default
-            emacs-tessera.overlays.default
-            gnome-shell-theme-modus.overlays.default
-            infix.overlays.default
-            infix.overlays.emacs-packages
-            llm-agents.overlays.shared-nixpkgs
-            modus-gtk-theme.overlays.default
-            modus-kde.overlays.default
-          ];
         };
 
         specialArgs = {
@@ -369,17 +233,17 @@ in
             inputs
             system
             ;
-
-          inherit (fleet)
-            azaleoid
-            camellia
-            erythron
-            magnolia
-            bingshan
-            ops
-            root
-            ;
         };
+      };
+
+      magnolia = mkSystem "magnolia" {
+        bingshan = mkUser "bingshan" [
+          "nvidia"
+          "plasma"
+          "steam"
+        ];
+
+        root = mkUser "root" [ ];
       };
     };
   };
