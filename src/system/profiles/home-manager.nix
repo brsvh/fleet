@@ -1,11 +1,15 @@
 {
+  config,
   lib,
   pkgs,
   ...
 }:
 let
   inherit (lib)
+    mapAttrs'
     mkDefault
+    mkIf
+    nameValuePair
     ;
 in
 {
@@ -22,5 +26,19 @@ in
 
     useGlobalPkgs = mkDefault true;
     useUserPackages = mkDefault true;
+  };
+
+  systemd = {
+    services = mkIf config.services.gvfs.enable (
+      mapAttrs' (
+        user: _:
+        nameValuePair "home-manager-${user}" {
+          environment = {
+            # Keep boot-time activation from starting session-scoped GVFS.
+            GIO_USE_VFS = "local";
+          };
+        }
+      ) config.home-manager.users
+    );
   };
 }
