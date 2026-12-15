@@ -321,15 +321,6 @@ in
                   fleet.bingshan.special-profiles.nvidia
                   fleet.bingshan.special-profiles.plasma
                   fleet.bingshan.special-profiles.steam
-                  home.modules.krdp
-                  {
-                    services = {
-                      krdp = {
-                        enable = true;
-                        hostname = "magnolia.tail.bingshan.org";
-                      };
-                    };
-                  }
                 ];
             };
 
