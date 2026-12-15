@@ -10,8 +10,10 @@ let
   inherit (lib)
     concatMapStringsSep
     concatStringsSep
+    escapeShellArg
     filesystem
     filter
+    getExe
     getExe'
     hasSuffix
     listToAttrs
@@ -25,7 +27,10 @@ let
     ;
 
   inherit (pkgs)
+    coreutils
     fontconfig
+    rsync
+    writeShellScript
     ;
 
   mkAppendRule =
@@ -629,6 +634,32 @@ let
       "</fontconfig>"
     ]
   );
+
+  # Copy decrypted MBType fonts onto persistent disk so graphical sessions
+  # never read dangling tmpfs symlinks before sops-nix finishes at login.
+  syncMbtypeFonts = writeShellScript "sync-mbtype-fonts" ''
+    set -euo pipefail
+
+    src=${escapeShellArg "${config.sops.defaultSymlinkPath}/fonts/MBType"}
+    dst=${escapeShellArg "${config.xdg.dataHome}/fonts/MBType"}
+
+    ${getExe' coreutils "mkdir"} -p "$dst"
+
+    changes=$(
+      ${getExe rsync} \
+        --checksum \
+        --chmod=D755,F644 \
+        --copy-links \
+        --delete \
+        --itemize-changes \
+        --recursive \
+        "$src/" "$dst/"
+    )
+
+    if [ -n "$changes" ]; then
+      ${getExe' fontconfig "fc-cache"} -f "$dst"
+    fi
+  '';
 in
 {
   imports = [
@@ -818,7 +849,6 @@ in
           in
           nameValuePair "fonts/MBType/${filename}" {
             format = "binary";
-            path = "${config.xdg.dataHome}/fonts/MBType/${filename}";
             # Keep spaces in filenames below a directory store path.
             sopsFile = "${directory}/${filename}.sops";
           }
@@ -832,9 +862,7 @@ in
       services = {
         sops-nix = {
           Service = {
-            ExecStartPost = ''
-              ${getExe' fontconfig "fc-cache"} -f ${config.xdg.dataHome}/fonts/MBType
-            '';
+            ExecStartPost = "${syncMbtypeFonts}";
           };
         };
       };
