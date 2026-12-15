@@ -1,8 +1,14 @@
 {
   config,
+  lib,
   system,
   ...
 }:
+let
+  inherit (lib)
+    optionals
+    ;
+in
 {
   imports = [
     system.profiles.fish
@@ -26,7 +32,13 @@
           "dialout"
           "systemd-journal"
           "wheel"
-        ];
+        ]
+        ++
+          optionals config.virtualisation.libvirtd.enable
+            [
+              "kvm"
+              "libvirtd"
+            ];
 
         hashedPasswordFile =
           config.sops.secrets."users/bingshan/hashed-password".path;
