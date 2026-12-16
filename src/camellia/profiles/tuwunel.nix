@@ -1,15 +1,9 @@
 {
-  camellia,
-  config,
   lib,
   system,
   ...
 }:
 let
-  inherit (config.sops)
-    secrets
-    ;
-
   inherit (lib)
     toJSON
     ;
@@ -29,7 +23,6 @@ let
 in
 {
   imports = [
-    camellia.profiles.sops
     system.profiles.nginx
     system.profiles.tuwunel
   ];
@@ -44,13 +37,10 @@ in
 
   services = {
     matrix-tuwunel = {
-      environmentFile =
-        secrets."matrix/registration-env".path;
-
       settings = {
         global = {
           allow_federation = true;
-          allow_registration = true;
+          allow_registration = false;
 
           cache = {
             # Keep RocksDB caches conservative on a shared 4 GiB host.
@@ -128,16 +118,6 @@ in
             };
           };
         };
-      };
-    };
-  };
-
-  sops = {
-    secrets = {
-      "matrix/registration-env" = {
-        restartUnits = [
-          "tuwunel.service"
-        ];
       };
     };
   };
