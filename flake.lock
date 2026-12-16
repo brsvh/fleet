@@ -162,11 +162,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1793241655,
-        "narHash": "sha256-tJOD4puWtQI7ylMcbDZu+0URn0xQjFGTUfK2vEEKNYo=",
+        "lastModified": 1797406569,
+        "narHash": "sha256-d/GGWnmnMArmqfRBLWBeJXMV68mpuQk3N9HB2rLnjos=",
         "ref": "main",
-        "rev": "46eb0e816cf88b070ba3e694a0e80e1b0c7913ac",
-        "revCount": 163,
+        "rev": "f1776e18aaed9a301b236bc092f9ce00cf336ace",
+        "revCount": 177,
         "type": "git",
         "url": "https://github.com/brsvh/emacs-bs.git"
       },
@@ -264,11 +264,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797216033,
-        "narHash": "sha256-HC3QX2cDId5gWlHNYwm3KzFfrkRdirHhjFJMZY08FYo=",
+        "lastModified": 1797298920,
+        "narHash": "sha256-L/AnChIk0l8okNs1nzNHRAG83Ux7MhFsCksoFSsJOWA=",
         "ref": "main",
-        "rev": "1dfed3479b1b5dc3e9ac091f9afd611f2a6cf842",
-        "revCount": 23,
+        "rev": "cd9c7ea2515240001d5fca91a14509bbf24450f7",
+        "revCount": 25,
         "type": "git",
         "url": "https://github.com/brsvh/emacs-mbtype.git"
       },
