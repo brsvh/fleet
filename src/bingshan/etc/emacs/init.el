@@ -102,6 +102,18 @@
      (when (facep 'doom-modeline-panel)
        (set-face-attribute 'doom-modeline-panel nil :box nil)))))
 
+(use-package mbtype-doom-modeline
+  :hook
+  ;; Keep `doom-modeline' font-height caches and bars synchronized
+  ;; with MBType font updates.
+  (bs-first-ui-hook . mbtype-doom-modeline-mode))
+
+(use-package mbtype-spacious-padding
+  :hook
+  ;; Coordinate MBType face ownership with `spacious-padding' updates
+  ;; so padding borders and typography coexist cleanly.
+  (bs-first-ui-hook . mbtype-spacious-padding-mode))
+
 (use-package spacious-padding
   :commands (spacious-padding-mode)
 
@@ -320,6 +332,12 @@
   :hook
   ;; Show `marginalia' of the mini-buffer completions.
   (bs-first-ui-hook . marginalia-mode))
+
+(use-package mbtype-vertico
+  :hook
+  ;; Render Vertico group titles in MBType Caps while leaving
+  ;; completion candidates unchanged.
+  (bs-first-ui-hook . mbtype-vertico-mode))
 
 (use-package minibuffer
   :custom
@@ -619,41 +637,6 @@
   ;; Apply MBType typography across graphical frames once the UI is
   ;; ready, leaving terminal frames untouched.
   (bs-first-ui-hook . mbtype-mode))
-
-(use-package mbtype-doom-modeline
-  :hook
-  ;; Keep `doom-modeline' font-height caches and bars synchronized
-  ;; with MBType font updates.
-  (bs-first-ui-hook . mbtype-doom-modeline-mode))
-
-(use-package mbtype-modus
-  :hook
-  ;; Rebase MBType typography after Modus Themes reload hooks run.
-  (bs-first-ui-hook . mbtype-modus-mode))
-
-(use-package mbtype-org-modern
-  :hook
-  ;; Map `org-modern' badges and block labels to MBType categories
-  ;; while preserving symbol glyphs and label decoration.
-  (bs-first-ui-hook . mbtype-org-modern-mode))
-
-(use-package mbtype-spacious-padding
-  :hook
-  ;; Coordinate MBType face ownership with `spacious-padding' updates
-  ;; so padding borders and typography coexist cleanly.
-  (bs-first-ui-hook . mbtype-spacious-padding-mode))
-
-(use-package mbtype-transient
-  :hook
-  ;; Render Transient section headings in MBType Sans while keeping
-  ;; keys and suffixes in Monospace.
-  (bs-first-ui-hook . mbtype-transient-mode))
-
-(use-package mbtype-vertico
-  :hook
-  ;; Render Vertico group titles in MBType Caps while leaving
-  ;; completion candidates unchanged.
-  (bs-first-ui-hook . mbtype-vertico-mode))
 
 (use-package tessera
   :custom
@@ -3697,6 +3680,11 @@
   :demand t
   :no-require t)
 
+(use-package mbtype-modus
+  :hook
+  ;; Rebase MBType typography after Modus Themes reload hooks run.
+  (bs-first-ui-hook . mbtype-modus-mode))
+
 (use-package modus-themes
   :commands (modus-themes-select)
 
@@ -4932,6 +4920,12 @@
 ;; Org (info "(org) Top")
 ;;
 
+(use-package mbtype-org-modern
+  :hook
+  ;; Map `org-modern' badges and block labels to MBType categories
+  ;; while preserving symbol glyphs and label decoration.
+  (bs-first-ui-hook . mbtype-org-modern-mode))
+
 (use-package oc
   :after (bs-lib)
 
@@ -5286,6 +5280,12 @@
 ;;
 ;; Transient (info "(transient) Top")
 ;;
+
+(use-package mbtype-transient
+  :hook
+  ;; Render Transient section headings in MBType Sans while keeping
+  ;; keys and suffixes in Monospace.
+  (bs-first-ui-hook . mbtype-transient-mode))
 
 (use-package transient
   :after (bs-lib)
