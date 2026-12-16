@@ -4920,11 +4920,85 @@
 ;; Org (info "(org) Top")
 ;;
 
+(use-package bs-org-agenda
+  :after (org-agenda)
+  :commands (bs-org-agenda-fit-bottom-window
+             bs-org-agenda-format-date
+             bs-org-agenda-project-item-p
+             bs-org-agenda-setup
+             bs-org-agenda-skip-schedule
+             bs-org-agenda-skip-unless-past
+             bs-org-agenda-skip-unless-today)
+  :defines (bs-org-agenda-day-prefix
+            bs-org-agenda-gtd-prefix
+            org-agenda-prefix-format)
+  :functions (modus-themes-get-color-value)
+
+  :config
+  ;; Emit U+200B / U+200C column delimiters so the finalize pass can
+  ;; align every agenda and GTD list row onto the same pixel grid.
+  (setq org-agenda-prefix-format
+        `((agenda . ,bs-org-agenda-day-prefix)
+          (todo . ,bs-org-agenda-gtd-prefix)
+          (tags . ,bs-org-agenda-gtd-prefix)
+          (search . ,bs-org-agenda-gtd-prefix)))
+
+  ;; Install the finalize alignment hook and companion habit/filter
+  ;; advice idempotently.
+  (bs-org-agenda-setup)
+
+  ;; Sync the second-line habit ribbon faces with the active Modus
+  ;; palette on initial load.
+  (when (fboundp 'modus-themes-get-color-value)
+    (dolist (spec '((bs-org-agenda-habit-done . bg-green-intense)
+                    (bs-org-agenda-habit-missed . bg-red-subtle)
+                    (bs-org-agenda-habit-today . bg-blue-intense)
+                    (bs-org-agenda-habit-idle . bg-dim)
+                    (bs-org-agenda-habit-future . bg-inactive)))
+      (when-let* ((bg (modus-themes-get-color-value (cdr spec))))
+        (set-face-attribute (car spec) nil
+                            :background bg
+                            :box nil
+                            :height 0.78))))
+
+  :hook
+  ;; Refresh the second-line habit ribbon faces after Modus theme
+  ;; changes without eagerly loading `bs-org-agenda'.
+  (modus-themes-after-load-theme-hook
+   .
+   (lambda ()
+     (when (and (featurep 'bs-org-agenda)
+                (fboundp 'modus-themes-get-color-value))
+       (dolist (spec '((bs-org-agenda-habit-done . bg-green-intense)
+                       (bs-org-agenda-habit-missed . bg-red-subtle)
+                       (bs-org-agenda-habit-today . bg-blue-intense)
+                       (bs-org-agenda-habit-idle . bg-dim)
+                       (bs-org-agenda-habit-future . bg-inactive)))
+         (when-let* ((bg (modus-themes-get-color-value (cdr spec))))
+           (set-face-attribute (car spec) nil
+                               :background bg
+                               :box nil
+                               :height 0.78))))))
+
+  :demand t)
+
+(use-package mbtype-org-agenda
+  :hook
+  ;; Map `org-agenda' block and date headings to MBType Sans while
+  ;; leaving tabular entry rows and time-grid lines on Monospace.
+  (bs-first-ui-hook . mbtype-org-agenda-mode))
+
 (use-package mbtype-org-modern
   :hook
   ;; Map `org-modern' badges and block labels to MBType categories
   ;; while preserving symbol glyphs and label decoration.
   (bs-first-ui-hook . mbtype-org-modern-mode))
+
+(use-package mbtype-org-super-agenda
+  :hook
+  ;; Map `org-super-agenda' group headings to MBType Caps while
+  ;; leaving tabular agenda items on Monospace.
+  (bs-first-ui-hook . mbtype-org-super-agenda-mode))
 
 (use-package oc
   :after (bs-lib)
@@ -5018,6 +5092,37 @@
                                        (no-other-window . t))))))
 
 (use-package org-agenda
+  :custom
+  ;; Replace the default ASCII block separator with an empty string so
+  ;; the post-finalize pass draws pixel-aligned horizontal rules.
+  (org-agenda-block-separator "")
+
+  ;; Render the current-time marker as a bold `NOW' bar without hourly
+  ;; grid slots while keeping `v G' available to toggle visibility.
+  (org-agenda-current-time-string "NOW")
+  (org-agenda-time-grid '((daily today require-timed) () "" ""))
+  (org-agenda-use-time-grid t)
+
+  ;; Use concise deadline and scheduled slot leaders that fit within
+  ;; the right-aligned time/slot column.
+  (org-agenda-deadline-leaders '("Deadline" "In %dd" "Over %dd"))
+  (org-agenda-scheduled-leaders '("" "Sched %2dx "))
+
+  ;; Format date headings with left margin and week/today cues.
+  (org-agenda-format-date #'bs-org-agenda-format-date)
+
+  ;; Default to a single-day view starting weeks on Monday without
+  ;; locking individual blocks, preserving native span switches.
+  (org-agenda-span 'day)
+  (org-agenda-start-on-weekday 1)
+
+  ;; Keep tags auto-aligned and zero-pad times for vertical alignment.
+  (org-agenda-tags-column 'auto)
+  (org-agenda-time-leading-zero t)
+
+  ;; Delegate agenda window placement to `display-buffer-alist'.
+  (org-agenda-window-setup 'other-window)
+
   :config
   ;; Show the agenda dispatcher in a dedicated bottom side window and
   ;; keep it out of normal window cycling, so command selection does
@@ -5032,14 +5137,14 @@
                                        (no-other-window . t)))))
 
   ;; Present generated agenda buffers in a predictable bottom side
-  ;; window, reusing a fixed slot and limiting height to half the
+  ;; window, reusing a fixed slot and capping height at 60% of the
   ;; frame so surrounding context remains visible.
   (add-to-list 'display-buffer-alist
                '("\\*Org Agenda\\*"
                  (display-buffer-in-side-window)
                  (side . bottom)
                  (slot . 0)
-                 (window-height . fit-window-to-buffer))))
+                 (window-height . bs-org-agenda-fit-bottom-window))))
 
 (use-package org-appear
   :hook
@@ -5144,6 +5249,53 @@
 
 (use-package org-gtd-engage
   :after (bs-ext)
+  :defines (bs-org-agenda-day-prefix)
+  :functions (org-gtd-engage-view-spec@bs-unified-engage)
+
+  :config
+  ;; Replace the default Engage view spec with the unified four-block
+  ;; layout without locking `org-agenda-span', so native span switches
+  ;; (`v d', `v w', `v f', `v m', `f', `b') work directly.
+  (define-advice org-gtd-engage-view-spec
+      (:override () bs-unified-engage)
+    "Return the unified GTD Engage view specification."
+    `((name . "GTD Engage")
+      (blocks
+       . (((native
+            . (agenda ""
+                      ((org-agenda-overriding-header "Schedule")
+                       (org-agenda-prefix-format
+                        '((agenda . ,bs-org-agenda-day-prefix)))
+                       (org-agenda-skip-function
+                        #'bs-org-agenda-skip-schedule)))))
+          ((native
+            . (tags
+               ,(concat "ORG_GTD=\"Calendar\"|"
+                        "ORG_GTD=\"Delegated\"|"
+                        "ORG_GTD=\"Tickler\"")
+               ((org-agenda-overriding-header "Overdue & Missed")
+                (org-agenda-skip-function
+                 #'bs-org-agenda-skip-unless-past)))))
+          ((native
+            . (tags "ORG_GTD=\"Delegated\"|ORG_GTD=\"Tickler\""
+                    ((org-agenda-overriding-header
+                      "Tickler & Delegated Today")
+                     (org-agenda-skip-function
+                      #'bs-org-agenda-skip-unless-today)))))
+          ((native
+            . (tags-todo
+               "ORG_GTD=\"Actions\"/NEXT"
+               ((org-agenda-overriding-header "Next Actions")
+                (org-super-agenda-groups
+                 '(( :name "Focus (#A)"
+                     :priority "A"
+                     :order 1)
+                   ( :name "Active Projects"
+                     :pred bs-org-agenda-project-item-p
+                     :order 2)
+                   ( :name "Single Actions"
+                     :anything t
+                     :order 3)))))))))))
 
   :bind
   ( :map ctl-c-a-map
@@ -5152,11 +5304,22 @@
     ("a" . org-gtd-engage)))
 
 (use-package org-gtd-mode
+  :functions (org-gtd-agenda-property-add-properties)
+
   :hook
   ;; Enable global `org-gtd' integration shortly after startup,
   ;; including inbox counts, dependency handling, and TODO-state
   ;; maintenance.
-  (bs-after-startup-early-hook . org-gtd-mode))
+  (bs-after-startup-early-hook . org-gtd-mode)
+
+  ;; Location and delegate metadata are rendered on the dedicated
+  ;; right rail, so drop `org-gtd''s built-in property appender
+  ;; whenever `org-gtd-mode' activates.
+  (org-gtd-mode-hook
+   .
+   (lambda ()
+     (remove-hook 'org-agenda-finalize-hook
+                  #'org-gtd-agenda-property-add-properties))))
 
 (use-package org-gtd-organize
   :after (org-gtd-clarify)
@@ -5197,6 +5360,20 @@
 
   :demand t)
 
+(use-package org-habit
+  :after (org-agenda)
+
+  :custom
+  ;; Display a 14-day lookback and 3-day lookahead consistency window
+  ;; for today's habits, positioned cleanly before conversion into the
+  ;; second-line ribbon.
+  (org-habit-following-days 3)
+  (org-habit-graph-column 82)
+  (org-habit-preceding-days 14)
+  (org-habit-show-habits-only-for-today t)
+
+  :demand t)
+
 (use-package org-id
   :custom
   ;; Keep `org-id' location cache next to the configured `org' files
@@ -5204,18 +5381,90 @@
   (org-id-locations-file (bs-path org-directory ".id-locations")))
 
 (use-package org-modern
+  :commands (org-modern-agenda)
+  :defines (org-modern-priority-faces
+            org-modern-tag-faces
+            org-modern-todo-faces)
+  :functions (modus-themes-get-color-value)
+
+  :init
+  ;; Enable modern rendering for `org-agenda' buffers before
+  ;; `bs-org-agenda-align-columns' (depth 0) measures badge widths.
+  (add-hook 'org-agenda-finalize-hook #'org-modern-agenda -10)
+
   :hook
   ;; Activate `org-modern-mode' when entering `org-mode'.  This
   ;; adjusts the visual presentation of headings, lists, blocks, and
   ;; tags to provide a cleaner and more consistent UI layer.
-  (org-mode-hook . org-modern-mode))
+  (org-mode-hook . org-modern-mode)
 
-(use-package org-modern
-  :hook
-  ;; Enable modern rendering for `org-agenda' buffers.  The hook runs
-  ;; after the agenda is fully generated, ensuring that all agenda
-  ;; lines are replaced with their modern visual counterparts.
-  (org-agenda-finalize-hook . org-modern-agenda))
+  ;; Derive `org-modern' badge colors from the active Modus theme
+  ;; while retaining MBType Caps face inheritance.
+  ((org-modern-mode-hook modus-themes-after-load-theme-hook)
+   .
+   (lambda ()
+     (when (fboundp 'modus-themes-get-color-value)
+       (when-let* ((bg-dim (modus-themes-get-color-value 'bg-dim))
+                   (fg-dim (modus-themes-get-color-value 'fg-dim))
+                   (bg-blue
+                    (modus-themes-get-color-value 'bg-blue-subtle))
+                   (fg-blue
+                    (modus-themes-get-color-value 'blue-warmer))
+                   (bg-yellow
+                    (modus-themes-get-color-value 'bg-yellow-subtle))
+                   (fg-yellow
+                    (modus-themes-get-color-value 'yellow-warmer))
+                   (bg-red
+                    (modus-themes-get-color-value 'bg-red-subtle))
+                   (fg-red (modus-themes-get-color-value 'red-warmer))
+                   (bg-magenta
+                    (modus-themes-get-color-value 'bg-magenta-subtle))
+                   (fg-magenta
+                    (modus-themes-get-color-value 'magenta-warmer))
+                   (bg-green
+                    (modus-themes-get-color-value 'bg-green-subtle))
+                   (fg-green
+                    (modus-themes-get-color-value 'green-warmer)))
+         (setq org-modern-todo-faces
+               `(("NEXT" :inherit org-modern-todo
+                  :inverse-video nil
+                  :background ,bg-blue
+                  :foreground ,fg-blue)
+                 ("WAIT" :inherit org-modern-todo
+                  :inverse-video nil
+                  :background ,bg-yellow
+                  :foreground ,fg-yellow)
+                 ("TODO" :inherit org-modern-todo
+                  :inverse-video nil
+                  :background ,bg-dim
+                  :foreground ,fg-dim)
+                 ("DONE" :inherit org-modern-done
+                  :inverse-video nil
+                  :background ,bg-green
+                  :foreground ,fg-green)
+                 ("CNCL" :inherit org-modern-done
+                  :inverse-video nil
+                  :background ,bg-dim
+                  :foreground ,fg-dim
+                  :strike-through t)
+                 ("FAIL" :inherit org-modern-todo
+                  :inverse-video nil
+                  :background ,bg-red
+                  :foreground ,fg-red))
+               org-modern-priority-faces
+               `((?A :inherit org-modern-priority
+                     :inverse-video nil
+                     :background ,bg-red
+                     :foreground ,fg-red)
+                 (?B :inherit org-modern-priority
+                     :inverse-video nil
+                     :background ,bg-magenta
+                     :foreground ,fg-magenta)
+                 (?C :inherit org-modern-priority
+                     :inverse-video nil
+                     :background ,bg-dim
+                     :foreground ,fg-dim))
+               org-modern-tag-faces nil))))))
 
 (use-package org-modern-indent
   :hook
@@ -5274,6 +5523,49 @@
   ( :map ctl-c-n-map
     ;; Select a reading list and refresh it with \\`g'.
     ("v" . org-ql-view)))
+
+(use-package org-super-agenda
+  :after (org-agenda)
+  :functions (mbtype-call-suspended
+              org-super-agenda-mode)
+
+  :custom
+  ;; Omit extra blank lines around group headings so the agenda
+  ;; layout pass controls vertical spacing consistently.
+  (org-super-agenda-header-separator "")
+
+  :config
+  ;; Style group headings as muted semibold eyebrows while keeping
+  ;; MBType Caps composition intact.
+  (let ((style
+         (lambda ()
+           (set-face-attribute 'org-super-agenda-header nil
+                               :inherit 'shadow
+                               :height 0.92
+                               :weight 'semibold))))
+    (if (bound-and-true-p mbtype-mode)
+        (mbtype-call-suspended style)
+      (funcall style)))
+  (org-super-agenda-mode +1)
+
+  :hook
+  ;; Reapply the group eyebrow style after Modus theme changes
+  ;; without eagerly loading `org-super-agenda'.
+  (modus-themes-after-load-theme-hook
+   .
+   (lambda ()
+     (when (facep 'org-super-agenda-header)
+       (let ((style
+              (lambda ()
+                (set-face-attribute 'org-super-agenda-header nil
+                                    :inherit 'shadow
+                                    :height 0.92
+                                    :weight 'semibold))))
+         (if (bound-and-true-p mbtype-mode)
+             (mbtype-call-suspended style)
+           (funcall style))))))
+
+  :demand t)
 
 
 
