@@ -253,13 +253,12 @@
   :defines (read-passwd-map)
 
   :hook
+  ;; Enable `corfu' in the minibuffer for CAPF-style in-region
+  ;; completion, while avoiding completing-read UIs (`vertico'/`mct')
+  ;; and password prompts.
   (minibuffer-setup-hook
    .
    (lambda ()
-     ;; Enable `corfu' in the mini-buffer for CAPF-style in-region
-     ;; completion, but avoid interfering with completing-read UI
-     ;; (`vertico'/`mct') and sensitive input prompts (e.g. password
-     ;; entry).
      (unless (or (bound-and-true-p mct--active)
                  (bound-and-true-p vertico--input)
                  (eq (current-local-map) read-passwd-map))
@@ -615,11 +614,11 @@
   :commands (form-feed-mode)
 
   :hook
+  ;; Treat form-feed characters as structural landmarks only in
+  ;; buffers that actually contain them.
   (after-change-major-mode-hook
    .
    (lambda ()
-     ;; Treat form-feed characters as structural landmarks only in
-     ;; buffers that actually contain them.
      (when (save-restriction
              (widen)
              (save-excursion
@@ -838,14 +837,16 @@
   :after (bs-ext files)
 
   :hook
+  ;; Register buffer-local whitespace cleanup on save in programming
+  ;; buffers.
   (prog-mode-hook
    .
    (lambda ()
-     ;; Always delete trailing when programming.
+     ;; Always delete trailing whitespace when programming.
      (add-hook 'before-save-hook
                #'bs/delete-trailing-whitespace nil t)
 
-     ;; Do untabify when `indent-tabs-mode' is nil
+     ;; Untabify on save when `indent-tabs-mode' is nil.
      (unless indent-tabs-mode
        (add-hook 'before-save-hook #'bs/untabify nil t)))))
 
@@ -1049,6 +1050,7 @@
   (ibuffer-project-use-cache t)
 
   :hook
+  ;; Group and sort `ibuffer' entries by project when opening it.
   (ibuffer-hook
    .
    (lambda ()
@@ -1295,11 +1297,11 @@
   :commands (cape-abbrev)
 
   :hook
+  ;; Offer defined abbreviations through
+  ;; `completion-at-point-functions' in text buffers.
   (text-mode-hook
    .
    (lambda ()
-     ;; Offer defined abbreviations through
-     ;; `completion-at-point-functions'.
      (add-hook 'completion-at-point-functions #'cape-abbrev 10 t))))
 
 (use-package emacs
@@ -1463,6 +1465,8 @@
              cape-file)
 
   :hook
+  ;; Register abbrev, dabbrev, and file CAPF backends in programming
+  ;; buffers.
   (prog-mode-hook
    .
    (lambda ()
@@ -1639,21 +1643,44 @@
 (use-package puni
   :bind
   ( :map puni-mode-map
-    ;; Follow ParEdit bindings for structured sexp manipulation.
+    ;; Pull the following sexp into the current delimiter pair
+    ;; (ParEdit-style forward slurp).
     ("C-)" . puni-slurp-forward)
     ("C-<right>" . puni-slurp-forward)
+
+    ;; Push the last sexp out of the current delimiter pair
+    ;; (ParEdit-style forward barf).
     ("C-}" . puni-barf-forward)
     ("C-<left>" . puni-barf-forward)
+
+    ;; Pull the preceding sexp into the current delimiter pair
+    ;; (ParEdit-style backward slurp).
     ("C-(" . puni-slurp-backward)
     ("C-M-<left>" . puni-slurp-backward)
+
+    ;; Push the first sexp out of the current delimiter pair
+    ;; (ParEdit-style backward barf).
     ("C-{" . puni-barf-backward)
     ("C-M-<right>" . puni-barf-backward)
+
+    ;; Wrap the following sexp in parentheses.
     ("M-(" . puni-wrap-round)
+
+    ;; Remove the delimiters of the sexp around point.
     ("M-s" . puni-splice)
+
+    ;; Kill sexps before or after point in the current list, then
+    ;; splice the enclosing delimiters.
     ("M-<up>" . puni-splice-killing-backward)
     ("M-<down>" . puni-splice-killing-forward)
+
+    ;; Replace the enclosing sexp with the sexp at or after point.
     ("M-r" . puni-raise)
+
+    ;; Split the enclosing list into two sexps at point.
     ("M-S" . puni-split)
+
+    ;; Exchange the two closest outer enclosing forms around point.
     ("M-?" . puni-convolute))
 
   :hook
@@ -2562,12 +2589,12 @@
   :after (display-fill-column-indicator)
 
   :hook
+  ;; Keep directory listings visually unconstrained by text-column
+  ;; guides, so file names and metadata can be scanned as a
+  ;; continuous table rather than as wrapped prose.
   (dired-mode-hook
    .
    (lambda ()
-     ;; Keep directory listings visually unconstrained by text-column
-     ;; guides, so file names and metadata can be scanned as a
-     ;; continuous table rather than as wrapped prose.
      (when (bound-and-true-p display-fill-column-indicator-mode)
        (display-fill-column-indicator-mode -1)))))
 
@@ -3060,9 +3087,12 @@
 
   :bind
   ( :map gnus-topic-mode-map
-    ;; Keep hierarchy changes behind explicit topic-prefix keys.
+    ;; Indent or unindent the current topic in the hierarchy.
     ("T >" . gnus-topic-indent)
     ("T <" . gnus-topic-unindent)
+
+    ;; Unbind the default `T TAB' shortcut so hierarchy changes stay
+    ;; behind explicit directional keys.
     ("T TAB" . nil))
 
   :hook
@@ -3389,8 +3419,10 @@
 
   :bind
   ( :map embark-sort-map
-    ;; Keep the built-in sort actions and add per-operation options.
+    ;; Open the sort-options menu to configure per-operation sorting.
     ("o" . bs-sort-menu)
+
+    ;; Sort lines in natural (version-aware) order.
     ("v" . bs-sort-lines-natural)))
 
 
@@ -3472,6 +3504,8 @@
                 "<remap> <exit-recursive-edit>")
 
   :hook
+  ;; Display recursive edit depth in the mode line once the UI is
+  ;; ready.
   (bs-first-ui-hook . recursion-indicator-mode))
 
 
@@ -3728,11 +3762,11 @@
      (border-mode-line-inactive unspecified)))
 
   :hook
+  ;; Enable the primary configured Modus theme once the UI is ready,
+  ;; falling back to `modus-operandi'.
   (bs-first-ui-hook
    .
    (lambda ()
-     ;; Enable the first theme we used, if not set, fallback to
-     ;; `modus-operandi'.
      (require 'modus-themes)
      (modus-themes-select (or (car modus-themes-to-toggle)
                               'modus-operandi)))))
@@ -3807,6 +3841,8 @@
          (font-lock-remove-keywords nil git-commit-font-lock-keywords)
          (font-lock-add-keywords nil git-commit-font-lock-keywords)
          (font-lock-flush)
+         ;; Bind `C-c C-l' to generate GNU ChangeLog entries for
+         ;; Emacs commits.
          (use-local-map (copy-keymap (current-local-map)))
          (keymap-local-set "C-c C-l" #'magit-generate-changelog))))
    90))
@@ -3844,6 +3880,8 @@
                  ("texlab")))
 
   :hook
+  ;; Automatically start or reuse an `eglot' session for LaTeX
+  ;; buffers.
   (LaTeX-mode-hook . eglot-ensure)
 
   ;; Keep manual server builds consistent with AUCTeX.  Formatting
@@ -3878,6 +3916,7 @@
   (TeX-view-program-selection '((output-pdf "PDF Tools")))
 
   :hook
+  ;; Enable SyncTeX source-to-PDF correlation in TeX buffers.
   (TeX-mode-hook . TeX-source-correlate-mode)
 
   ;; The built-in command keeps PDF detection in sync with XeLaTeX.
@@ -5680,6 +5719,8 @@
   :config
   ;; Enable automatic scoring while retaining chronological sorting.
   (elfeed-score-enable t)
+
+  ;; Bind `=' in the search buffer to the `elfeed-score' prefix map.
   (keymap-set elfeed-search-mode-map "=" elfeed-score-map)
 
   :demand t)
