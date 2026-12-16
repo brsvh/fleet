@@ -5104,9 +5104,11 @@
   (org-agenda-use-time-grid t)
 
   ;; Use concise deadline and scheduled slot leaders that fit within
-  ;; the right-aligned time/slot column.
+  ;; the right-aligned time/slot column, and hide multi-day timerange
+  ;; day counters like `(1/2): '.
   (org-agenda-deadline-leaders '("Deadline" "In %dd" "Over %dd"))
   (org-agenda-scheduled-leaders '("" "Sched %2dx "))
+  (org-agenda-timerange-leaders '("" ""))
 
   ;; Format date headings with left margin and week/today cues.
   (org-agenda-format-date #'bs-org-agenda-format-date)
