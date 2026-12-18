@@ -1,10 +1,15 @@
 {
   config,
+  lib,
   pkgs,
   system,
   ...
 }:
 let
+  inherit (lib)
+    mkForce
+    ;
+
   publicKey = "magnolia.tail.bingshan.org-1:VDtUX3qdn2o0sknJSDf0abndR7RwqnyNU4V4GKKJZpQ=";
 
   sshKey =
@@ -110,6 +115,9 @@ in
         environment = {
           NIX_SSHOPTS = "-o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes";
         };
+
+        # Keep the agent stopped by default so it is only started manually.
+        wantedBy = mkForce [ ];
 
         wants = [
           "tailscaled.service"
