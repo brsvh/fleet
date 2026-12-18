@@ -1,5 +1,4 @@
 {
-  bingshan,
   config,
   magnolia,
   pkgs,
@@ -8,7 +7,6 @@
 }:
 {
   imports = [
-    bingshan.syncthing
     magnolia.profiles.firewall
     magnolia.profiles.sops
     system.profiles.syncthing
@@ -31,6 +29,26 @@
       ''}";
 
       key = config.sops.secrets.syncthing-key.path;
+
+      sync = {
+        enable = true;
+
+        peers = {
+          azaleoid = {
+            id = "GKC22MB-DFUYI7B-QZLCC7A-B4YXY5Z-SLECWO2-2RW6GDE-BS3ESIQ-5FI4EAR";
+          };
+
+          erythron = {
+            id = "L5AVNZ7-TELT3WP-MQHIXVP-SESD5C5-JYPL4UF-SK77W76-NYCMTAC-VBIKKQJ";
+          };
+        };
+
+        self = {
+          id = "AVFPRK4-RCCA5LC-DGCLC4E-EWYEGHU-I7VCFZV-WDNMBLQ-VP7KNDT-YG27SQU";
+        };
+
+        user = "bingshan";
+      };
     };
   };
 
