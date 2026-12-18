@@ -591,11 +591,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796295246,
-        "narHash": "sha256-a791c+vqAYtTuo4Vlqun3Up/wya7S6bu1fm67fH19Oc=",
+        "lastModified": 1797329387,
+        "narHash": "sha256-xglR47pRp9R/ormRR/oD46R1bPB1539GIGq5S1B/ny8=",
         "ref": "main",
-        "rev": "2b861e9647772607810df270d7a69de448b2a8de",
-        "revCount": 1110,
+        "rev": "8c298cd0d6885afa04864415143ffd421d069e07",
+        "revCount": 1124,
         "type": "git",
         "url": "https://gitlab.com/simple-nixos-mailserver/nixos-mailserver.git"
       },
