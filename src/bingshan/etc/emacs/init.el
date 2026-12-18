@@ -4961,8 +4961,7 @@
 
 (use-package bs-org-agenda
   :after (org-agenda)
-  :commands (bs-org-agenda-fit-bottom-window
-             bs-org-agenda-format-date
+  :commands (bs-org-agenda-format-date
              bs-org-agenda-project-item-p
              bs-org-agenda-setup
              bs-org-agenda-skip-schedule
@@ -4974,8 +4973,22 @@
   :functions (modus-themes-get-color-value)
 
   :custom
-  ;; Cap the bottom agenda window at 75% of the frame height.
-  (bs-org-agenda-max-window-height-ratio 0.75)
+  ;; Reuse or open `*Org Agenda*' full-width at the bottom of the main
+  ;; window area so `transient' popups stay below it in the bottom
+  ;; side window, fitting between 10 lines and 75% of the frame.
+  (bs-org-agenda-display-buffer-action
+   `((display-buffer-reuse-window display-buffer-at-bottom)
+     (window-height
+      . ,(lambda (win)
+           (let* ((frame (window-frame win))
+                  (max-px
+                   (floor (* 0.75 (frame-pixel-height frame))))
+                  (lh (max 1
+                           (if window-resize-pixelwise
+                               (window-default-line-height win)
+                             (frame-char-height frame))))
+                  (max-lines (max 10 (/ max-px lh))))
+             (fit-window-to-buffer win max-lines 10))))))
 
   :config
   ;; Emit U+200B / U+200C column delimiters so the finalize pass can
@@ -5184,16 +5197,7 @@
                  (slot . 0)
                  (window-height . fit-window-to-buffer)
                  (window-parameters . ((no-delete-other-windows . t)
-                                       (no-other-window . t)))))
-
-  ;; Present generated agenda buffers in a full-width bottom window,
-  ;; reusing an existing one and capping height at 75% of the frame so
-  ;; `transient' popups can open below it in the bottom side window.
-  (add-to-list 'display-buffer-alist
-               '("\\*Org Agenda\\*"
-                 (display-buffer-reuse-window
-                  display-buffer-at-bottom)
-                 (window-height . bs-org-agenda-fit-bottom-window))))
+                                       (no-other-window . t))))))
 
 (use-package org-appear
   :hook
@@ -5370,6 +5374,12 @@
      (remove-hook 'org-agenda-finalize-hook
                   #'org-gtd-agenda-property-add-properties))))
 
+(use-package org-gtd-next-action
+  :autoload
+  ;; Added to `org-after-todo-state-change-hook' by `org-gtd-mode'
+  ;; without an autoload cookie upstream.
+  (org-gtd-next-action--maybe-convert-to-delegated))
+
 (use-package org-gtd-organize
   :after (org-gtd-clarify)
   :functions (org-gtd-organize-type-member-p)
@@ -5403,6 +5413,13 @@
     ;; Process inbox items sequentially through the `org-gtd' clarify
     ;; workflow until the configured inbox files are exhausted.
     ("i" . org-gtd-process-inbox)))
+
+(use-package org-gtd-projects
+  :autoload
+  ;; Added to `org-after-todo-state-change-hook' by `org-gtd-mode'
+  ;; without autoload cookies upstream.
+  (org-gtd-project--maybe-cancel-from-hook
+   org-gtd-project--maybe-update-cookies))
 
 (use-package org-gtd-wip
   :after (org-gtd-mode)
