@@ -1,5 +1,4 @@
 {
-  bingshan,
   config,
   erythron,
   pkgs,
@@ -8,7 +7,6 @@
 }:
 {
   imports = [
-    bingshan.syncthing
     erythron.profiles.firewall
     erythron.profiles.sops
     system.profiles.syncthing
@@ -31,6 +29,22 @@
       ''}";
 
       key = config.sops.secrets.syncthing-key.path;
+
+      sync = {
+        enable = true;
+
+        peers = {
+          magnolia = {
+            id = "AVFPRK4-RCCA5LC-DGCLC4E-EWYEGHU-I7VCFZV-WDNMBLQ-VP7KNDT-YG27SQU";
+          };
+        };
+
+        self = {
+          id = "L5AVNZ7-TELT3WP-MQHIXVP-SESD5C5-JYPL4UF-SK77W76-NYCMTAC-VBIKKQJ";
+        };
+
+        user = "bingshan";
+      };
     };
   };
 
