@@ -199,7 +199,10 @@ in
 
     system = {
       azaleoid = mkSystem "azaleoid" {
-        bingshan = mkUser "bingshan" [ "gnome" ];
+        bingshan = mkUser "bingshan" [
+          "gnome"
+          "syncthing"
+        ];
         root = mkUser "root" [ ];
       };
 
@@ -210,7 +213,10 @@ in
       };
 
       erythron = mkSystem "erythron" {
-        bingshan = mkUser "bingshan" [ "gnome" ];
+        bingshan = mkUser "bingshan" [
+          "gnome"
+          "syncthing"
+        ];
         root = mkUser "root" [ ];
       };
 
@@ -241,6 +247,7 @@ in
           "nvidia"
           "plasma"
           "steam"
+          "syncthing"
         ];
 
         root = mkUser "root" [ ];
