@@ -4973,6 +4973,10 @@
             org-agenda-prefix-format)
   :functions (modus-themes-get-color-value)
 
+  :custom
+  ;; Cap the bottom agenda window at 75% of the frame height.
+  (bs-org-agenda-max-window-height-ratio 0.75)
+
   :config
   ;; Emit U+200B / U+200C column delimiters so the finalize pass can
   ;; align every agenda and GTD list row onto the same pixel grid.
@@ -5020,6 +5024,11 @@
                                :height 0.78))))))
 
   :demand t)
+
+(use-package hl-line
+  :hook
+  ;; Highlight the current row in `org-agenda' buffers.
+  (org-agenda-mode-hook . hl-line-mode))
 
 (use-package mbtype-org-agenda
   :hook
@@ -5177,14 +5186,13 @@
                  (window-parameters . ((no-delete-other-windows . t)
                                        (no-other-window . t)))))
 
-  ;; Present generated agenda buffers in a predictable bottom side
-  ;; window, reusing a fixed slot and capping height at 60% of the
-  ;; frame so surrounding context remains visible.
+  ;; Present generated agenda buffers in a full-width bottom window,
+  ;; reusing an existing one and capping height at 75% of the frame so
+  ;; `transient' popups can open below it in the bottom side window.
   (add-to-list 'display-buffer-alist
                '("\\*Org Agenda\\*"
-                 (display-buffer-in-side-window)
-                 (side . bottom)
-                 (slot . 0)
+                 (display-buffer-reuse-window
+                  display-buffer-at-bottom)
                  (window-height . bs-org-agenda-fit-bottom-window))))
 
 (use-package org-appear
