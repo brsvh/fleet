@@ -162,11 +162,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797441592,
-        "narHash": "sha256-X4B3S8OoclbD/r7IPERzGv9cUVDNHBTMLwGai5XdTX4=",
+        "lastModified": 1797569008,
+        "narHash": "sha256-A9DwKEAk6UzY4dQINH4cxvsvg4zA+fVkpXGogTAgP9Y=",
         "ref": "main",
-        "rev": "36da9620e5a616db7a67cfffd61e8d937bb2b2b9",
-        "revCount": 178,
+        "rev": "ec7dc36fee8aee06cf031ebef386399cb519bfa4",
+        "revCount": 179,
         "type": "git",
         "url": "https://github.com/brsvh/emacs-bs.git"
       },
@@ -240,11 +240,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1790729683,
-        "narHash": "sha256-mNCqGbm9nWdioBVn8eJPqlVmZadJxXkglcxi4cih0hA=",
+        "lastModified": 1797559918,
+        "narHash": "sha256-Cmktv5pJf50XGTWllY5XjaA91E9P/6lWfdKxEnn7u5c=",
         "ref": "main",
-        "rev": "666a31ebec5930e3100d30f8366c62c9537387cc",
-        "revCount": 88,
+        "rev": "1cbf8ef9954525b2e8f3b030a5b9f392b2f30c87",
+        "revCount": 93,
         "type": "git",
         "url": "https://github.com/brsvh/emacs-jieba-rs.git"
       },
