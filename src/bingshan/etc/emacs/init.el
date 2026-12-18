@@ -5424,10 +5424,43 @@
   :demand t)
 
 (use-package org-id
+  :after (bs-lib)
+  :defines (org-id-locations
+            org-id-locations-file)
+  :functions (org-id-locations-load
+              org-id-update-id-locations)
+
   :custom
-  ;; Keep `org-id' location cache next to the configured `org' files
-  ;; instead of using the default file in the user Emacs directory.
-  (org-id-locations-file (bs-path org-directory ".id-locations")))
+  ;; Store the host-local `org-id' location cache in our state
+  ;; directory instead of inside the synchronized `org' tree.
+  (org-id-locations-file
+   (bs-path bs-state-directory "org-id-locations"))
+
+  :preface
+  (defvar bs-org-id--refresh-timer nil
+    "Idle timer refreshing `org-id' locations in the background.")
+
+  (defun bs-org-id--refresh-locations ()
+    "Silently refresh `org-id' locations when tracked files change."
+    (require 'org-id)
+    (when (and (not org-id-locations)
+               (file-exists-p org-id-locations-file))
+      (org-id-locations-load))
+    (let ((inhibit-message t))
+      (org-id-update-id-locations nil t)))
+
+  (defun bs-org-id--start-refresh-timer ()
+    "Start the periodic idle timer for `org-id' location refreshes."
+    (unless (timerp bs-org-id--refresh-timer)
+      (setq bs-org-id--refresh-timer
+            (run-with-idle-timer
+             300 t #'bs-org-id--refresh-locations))))
+
+  :init
+  ;; Periodically refresh the host-local `org-id' cache during idle
+  ;; time so externally synchronized IDs stay resolvable.
+  (add-hook 'bs-after-startup-late-hook
+            #'bs-org-id--start-refresh-timer))
 
 (use-package org-modern
   :commands (org-modern-agenda)
