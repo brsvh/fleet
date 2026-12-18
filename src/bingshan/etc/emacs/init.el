@@ -1227,6 +1227,33 @@
 ;; International Character Set Support (info "(emacs) International")
 ;;
 
+(use-package emacs
+  :when (fboundp 'pgtk-use-im-context)
+  :functions (pgtk-use-im-context)
+
+  :hook
+  ;; Disable `GtkIMContext' on non-local PGTK displays (such as
+  ;; `waypipe ssh', whose `WAYLAND_DISPLAY' uses a random suffix like
+  ;; `wayland-L9oNqLkP4U' or differs from the daemon's display) so
+  ;; remote frames do not feed keys into the host's `fcitx5' context.
+  ((after-make-frame-functions window-setup-hook)
+   .
+   (lambda (&optional frame)
+     (let* ((term (frame-terminal (or frame (selected-frame))))
+            (name (or (terminal-name term) ""))
+            (local (getenv "WAYLAND_DISPLAY")))
+       (when (and (eq (terminal-live-p term) 'pgtk)
+                  (not (string-empty-p name))
+                  (or (and local
+                           (not (string-empty-p local))
+                           (not (equal name local)))
+                      (not (string-match-p
+                            "\\`\\(?:.*/\\)?wayland-[0-9]+\\'"
+                            name))))
+         (pgtk-use-im-context nil term)))))
+
+  :no-require t)
+
 (use-package mule-cmds
   :commands (set-language-environment prefer-coding-system)
   :functions (set-default-coding-systems)
