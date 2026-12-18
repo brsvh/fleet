@@ -1,5 +1,6 @@
 {
   lib,
+  system,
   ...
 }:
 let
@@ -8,6 +9,10 @@ let
     ;
 in
 {
+  imports = [
+    system.modules.syncthing
+  ];
+
   networking = {
     firewall = {
       interfaces = {
@@ -47,6 +52,19 @@ in
           relaysEnabled = mkDefault false;
           urAccepted = mkDefault (-1);
         };
+      };
+
+      sync = {
+        commonIgnorePatterns = mkDefault [
+          "(?d).#*"
+          "(?d)#*#"
+          "(?d)*~"
+          "(?d).~lock.*#"
+          "(?d)*.swp"
+          "(?d)*.swo"
+        ];
+
+        peerDomain = mkDefault "tail.bingshan.org";
       };
     };
   };
