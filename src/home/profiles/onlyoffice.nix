@@ -1,4 +1,5 @@
 {
+  config,
   home,
   lib,
   pkgs,
@@ -6,13 +7,78 @@
 }:
 let
   inherit (lib)
+    genAttrs
     getExe'
     mkDefault
+    mkIf
     ;
+
+  onlyofficeDesktop = "onlyoffice-desktopeditors.desktop";
+
+  # Register office document formats and the oo-office scheme, leaving
+  # PDF, plain text, Markdown, CSV/TSV, and e-book formats to Chrome
+  # and Emacs.
+  onlyofficeMimeTypes = [
+    "application/msword"
+    "application/msword-template"
+    "application/oxps"
+    "application/rtf"
+    "application/vnd.apple.keynote"
+    "application/vnd.apple.numbers"
+    "application/vnd.apple.pages"
+    "application/vnd.ms-excel"
+    "application/vnd.ms-excel.sheet.binary.macroEnabled.12"
+    "application/vnd.ms-excel.sheet.macroEnabled.12"
+    "application/vnd.ms-excel.template.macroEnabled.12"
+    "application/vnd.ms-powerpoint"
+    "application/vnd.ms-powerpoint.presentation.macroEnabled.12"
+    "application/vnd.ms-powerpoint.slideshow.macroEnabled.12"
+    "application/vnd.ms-powerpoint.template.macroEnabled.12"
+    "application/vnd.ms-visio.drawing.macroEnabled.main+xml"
+    "application/vnd.ms-visio.drawing.main+xml"
+    "application/vnd.ms-visio.stencil.macroEnabled.main+xml"
+    "application/vnd.ms-visio.stencil.main+xml"
+    "application/vnd.ms-visio.template.macroEnabled.main+xml"
+    "application/vnd.ms-visio.template.main+xml"
+    "application/vnd.ms-word.document.macroEnabled.12"
+    "application/vnd.ms-word.template.macroEnabled.12"
+    "application/vnd.ms-xpsdocument"
+    "application/vnd.oasis.opendocument.graphics"
+    "application/vnd.oasis.opendocument.presentation"
+    "application/vnd.oasis.opendocument.presentation-flat-xml"
+    "application/vnd.oasis.opendocument.presentation-template"
+    "application/vnd.oasis.opendocument.spreadsheet"
+    "application/vnd.oasis.opendocument.spreadsheet-flat-xml"
+    "application/vnd.oasis.opendocument.spreadsheet-template"
+    "application/vnd.oasis.opendocument.text"
+    "application/vnd.oasis.opendocument.text-flat-xml"
+    "application/vnd.oasis.opendocument.text-template"
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+    "application/vnd.openxmlformats-officedocument.presentationml.slideshow"
+    "application/vnd.openxmlformats-officedocument.presentationml.template"
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.template"
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.template"
+    "application/vnd.sun.xml.calc"
+    "application/vnd.sun.xml.impress"
+    "application/vnd.sun.xml.writer"
+    "application/vnd.sun.xml.writer.template"
+    "application/wps-office.dps"
+    "application/wps-office.dpt"
+    "application/wps-office.et"
+    "application/wps-office.ett"
+    "application/wps-office.wps"
+    "application/wps-office.wpt"
+    "application/x-hwp"
+    "application/x-hwpx"
+    "x-scheme-handler/oo-office"
+  ];
 in
 {
   imports = [
     home.modules.onlyoffice
+    home.profiles.xdg
   ];
 
   programs = {
@@ -78,6 +144,14 @@ in
           )
         fi
       '';
+    };
+  };
+
+  xdg = mkIf config.programs.onlyoffice.enable {
+    mimeApps = {
+      defaultApplications =
+        genAttrs onlyofficeMimeTypes
+          (_: mkDefault [ onlyofficeDesktop ]);
     };
   };
 }
