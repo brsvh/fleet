@@ -17,6 +17,8 @@ let
     getExe'
     head
     hm
+    mkIf
+    optionalAttrs
     ;
 
   balooExcludeFilters =
@@ -40,10 +42,37 @@ let
 
   fontSize = config.gtk.font.size;
 
+  # Derive from Konsole's built-in keytab so tmux receives the User0
+  # prefix on Hyper+x while keeping all default key bindings intact.
+  konsoleHyperKeytab =
+    pkgs.runCommand "konsole-hyper.keytab" { }
+      ''
+        tar -xOf ${pkgs.kdePackages.konsole.src} \
+          --wildcards '*/data/keyboard-layouts/default.keytab' |
+          ${getExe' pkgs.gnused "sed"} \
+            's/^keyboard "Default (XFree 4)"$/keyboard "Hyper"/' > "$out"
+
+        grep -q '^keyboard "Hyper"$' "$out"
+
+        cat <<'EOF' >> "$out"
+
+        # Send the dedicated User0 prefix from the tmux profile.
+        key X+Ctrl+Alt+Shift+Meta : "\E[9001~"
+        EOF
+      '';
+
   konsoleProfile = colorScheme: {
     inherit
       colorScheme
       ;
+
+    extraConfig =
+      optionalAttrs config.programs.tmux.enable
+        {
+          Keyboard = {
+            KeyBindings = "Hyper";
+          };
+        };
 
     font = {
       name = monospace.family;
@@ -274,6 +303,14 @@ in
       konsole = {
         darkProfile = "ModusVivendi";
         lightProfile = "ModusOperandi";
+      };
+    };
+  };
+
+  xdg = {
+    dataFile = mkIf config.programs.tmux.enable {
+      "konsole/Hyper.keytab" = {
+        source = konsoleHyperKeytab;
       };
     };
   };
