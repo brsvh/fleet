@@ -91,16 +91,7 @@
   :config
   ;; Remove the left-edge status bar from every built-in modeline
   ;; template so the layout stays text-focused and visually quieter.
-  (doom-modeline-remove-segment 'bar 'all)
-
-  :hook
-  ;; Keep the panel highlight background from `mode-line-highlight'
-  ;; without inheriting its 1px border inside the padded modeline.
-  ((doom-modeline-mode-hook modus-themes-after-load-theme-hook)
-   .
-   (lambda ()
-     (when (facep 'doom-modeline-panel)
-       (set-face-attribute 'doom-modeline-panel nil :box nil)))))
+  (doom-modeline-remove-segment 'bar 'all))
 
 (use-package mbtype-doom-modeline
   :hook
@@ -113,6 +104,21 @@
   ;; Coordinate MBType face ownership with `spacious-padding' updates
   ;; so padding borders and typography coexist cleanly.
   (bs-first-ui-hook . mbtype-spacious-padding-mode))
+
+(use-package modus-themes
+  :after (doom-modeline-core)
+
+  :config
+  ;; Keep the panel highlight background from `mode-line-highlight'
+  ;; without inheriting its 1px border inside the padded modeline.
+  (set-face-attribute 'doom-modeline-panel nil :box nil)
+
+  :hook
+  ;; Reapply the borderless panel style after Modus theme changes.
+  (modus-themes-after-load-theme-hook
+   .
+   (lambda ()
+     (set-face-attribute 'doom-modeline-panel nil :box nil))))
 
 (use-package spacious-padding
   :commands (spacious-padding-mode)
@@ -1605,11 +1611,6 @@
   ;; semantics or server behavior.
   (eglot-managed-mode-hook . eglot-booster-mode))
 
-(use-package elec-pair
-  :hook
-  ;; Automatically insert matching delimiters in programming buffers.
-  (prog-mode-hook . electric-pair-local-mode))
-
 (use-package eldoc-box
   :hook
   ;; Display `eldoc' documentation in a child frame near point on
@@ -1617,34 +1618,52 @@
   ;; area or modifying buffer content.
   (eldoc-mode-hook . eldoc-box-hover-at-point-mode))
 
+(use-package elec-pair
+  :hook
+  ;; Automatically insert matching delimiters in programming buffers.
+  (prog-mode-hook . electric-pair-local-mode))
+
 (use-package hideshow
   :hook
   ;; Allow folding and unfolding of code blocks.
   (prog-mode-hook . hs-minor-mode))
 
 (use-package hl-todo
-  :defines (hl-todo-keyword-faces)
-
   :hook
   ;; Treat TODO markers as active signals during development, not
   ;; passive comments to be rediscovered later.
-  (prog-mode-hook . hl-todo-mode)
+  (prog-mode-hook . hl-todo-mode))
 
-  ;; Apply local keyword face overrides when `hl-todo' starts and
-  ;; after each `modus-themes' theme change, without eagerly loading
-  ;; `hl-todo'.
-  ((hl-todo-mode-hook modus-themes-after-load-theme-hook)
+(use-package modus-themes
+  :after (hl-todo)
+  :defines (hl-todo-keyword-faces)
+
+  :config
+  ;; Apply local `hl-todo' keyword face overrides after Modus theme
+  ;; defaults take effect.
+  (dolist (entry '(("CNCL" . warning)
+                   ("WAIT" . warning)))
+    (setf (alist-get (car entry)
+                     hl-todo-keyword-faces
+                     nil
+                     nil
+                     #'string=)
+          (cdr entry)))
+
+  :hook
+  ;; Reapply local `hl-todo' keyword face overrides after Modus theme
+  ;; changes.
+  (modus-themes-after-load-theme-hook
    .
    (lambda ()
-     (when (featurep 'hl-todo)
-       (dolist (entry '(("CNCL" . warning)
-                        ("WAIT" . warning)))
-         (setf (alist-get (car entry)
-                          hl-todo-keyword-faces
-                          nil
-                          nil
-                          #'string=)
-               (cdr entry)))))))
+     (dolist (entry '(("CNCL" . warning)
+                      ("WAIT" . warning)))
+       (setf (alist-get (car entry)
+                        hl-todo-keyword-faces
+                        nil
+                        nil
+                        #'string=)
+             (cdr entry))))))
 
 (use-package nerd-icons-corfu
   :after (corfu)
@@ -3211,6 +3230,25 @@
 ;; Document Viewing (info "(emacs) Document View")
 ;;
 
+(use-package modus-themes
+  :after (olivetti)
+
+  :config
+  ;; Match the `olivetti' fringe to the active default background
+  ;; without changing other fringes.
+  (set-face-attribute 'olivetti-fringe nil
+                      :background (face-background 'default nil t))
+
+  :hook
+  ;; Refresh the `olivetti' fringe background after Modus theme
+  ;; changes.
+  (modus-themes-after-load-theme-hook
+   .
+   (lambda ()
+     (set-face-attribute 'olivetti-fringe nil
+                         :background
+                         (face-background 'default nil t)))))
+
 (use-package nov
   :after (bs-lib)
 
@@ -3234,17 +3272,7 @@
 
   :hook
   ;; Enable margins and soft wrapping when reading EPUB documents.
-  (nov-mode-hook . olivetti-mode)
-
-  ;; Match the text background when `olivetti' starts and after each
-  ;; `modus-themes' theme change, without changing other fringes.
-  ((olivetti-mode-hook modus-themes-after-load-theme-hook)
-   .
-   (lambda ()
-     (when (featurep 'olivetti)
-       (set-face-attribute 'olivetti-fringe nil
-                           :background
-                           (face-background 'default nil t))))))
+  (nov-mode-hook . olivetti-mode))
 
 (use-package pdf-cache
   :functions (image-mode-window-get
@@ -4997,7 +5025,6 @@
   :defines (bs-org-agenda-day-prefix
             bs-org-agenda-gtd-prefix
             org-agenda-prefix-format)
-  :functions (modus-themes-get-color-value)
 
   :custom
   ;; Reuse or open `*Org Agenda*' full-width at the bottom of the main
@@ -5030,39 +5057,6 @@
   ;; advice idempotently.
   (bs-org-agenda-setup)
 
-  ;; Sync the second-line habit ribbon faces with the active Modus
-  ;; palette on initial load.
-  (when (fboundp 'modus-themes-get-color-value)
-    (dolist (spec '((bs-org-agenda-habit-done . bg-green-intense)
-                    (bs-org-agenda-habit-missed . bg-red-subtle)
-                    (bs-org-agenda-habit-today . bg-blue-intense)
-                    (bs-org-agenda-habit-idle . bg-dim)
-                    (bs-org-agenda-habit-future . bg-inactive)))
-      (when-let* ((bg (modus-themes-get-color-value (cdr spec))))
-        (set-face-attribute (car spec) nil
-                            :background bg
-                            :box nil
-                            :height 0.78))))
-
-  :hook
-  ;; Refresh the second-line habit ribbon faces after Modus theme
-  ;; changes without eagerly loading `bs-org-agenda'.
-  (modus-themes-after-load-theme-hook
-   .
-   (lambda ()
-     (when (and (featurep 'bs-org-agenda)
-                (fboundp 'modus-themes-get-color-value))
-       (dolist (spec '((bs-org-agenda-habit-done . bg-green-intense)
-                       (bs-org-agenda-habit-missed . bg-red-subtle)
-                       (bs-org-agenda-habit-today . bg-blue-intense)
-                       (bs-org-agenda-habit-idle . bg-dim)
-                       (bs-org-agenda-habit-future . bg-inactive)))
-         (when-let* ((bg (modus-themes-get-color-value (cdr spec))))
-           (set-face-attribute (car spec) nil
-                               :background bg
-                               :box nil
-                               :height 0.78))))))
-
   :demand t)
 
 (use-package hl-line
@@ -5087,6 +5081,192 @@
   ;; Map `org-super-agenda' group headings to MBType Caps while
   ;; leaving tabular agenda items on Monospace.
   (bs-first-ui-hook . mbtype-org-super-agenda-mode))
+
+(use-package modus-themes
+  :after (bs-org-agenda)
+  :functions (modus-themes-get-color-value)
+
+  :config
+  ;; Sync the second-line habit ribbon faces with the active Modus
+  ;; palette once `bs-org-agenda' is loaded.
+  (dolist (spec '((bs-org-agenda-habit-done . bg-green-intense)
+                  (bs-org-agenda-habit-missed . bg-red-subtle)
+                  (bs-org-agenda-habit-today . bg-blue-intense)
+                  (bs-org-agenda-habit-idle . bg-dim)
+                  (bs-org-agenda-habit-future . bg-inactive)))
+    (when-let* ((bg (modus-themes-get-color-value (cdr spec))))
+      (set-face-attribute (car spec) nil
+                          :background bg
+                          :box nil
+                          :height 0.78)))
+
+  :hook
+  ;; Refresh the second-line habit ribbon faces after Modus theme
+  ;; changes.
+  (modus-themes-after-load-theme-hook
+   .
+   (lambda ()
+     (dolist (spec '((bs-org-agenda-habit-done . bg-green-intense)
+                     (bs-org-agenda-habit-missed . bg-red-subtle)
+                     (bs-org-agenda-habit-today . bg-blue-intense)
+                     (bs-org-agenda-habit-idle . bg-dim)
+                     (bs-org-agenda-habit-future . bg-inactive)))
+       (when-let* ((bg (modus-themes-get-color-value (cdr spec))))
+         (set-face-attribute (car spec) nil
+                             :background bg
+                             :box nil
+                             :height 0.78))))))
+
+(use-package modus-themes
+  :after (org-modern)
+  :defines (org-modern-priority-faces
+            org-modern-tag-faces
+            org-modern-todo-faces)
+  :functions (modus-themes-get-color-value)
+
+  :config
+  ;; Derive `org-modern' badge colors from the active Modus theme
+  ;; while inheriting `mbtype' Caps faces without double-scaling
+  ;; `org-modern-label'.
+  (when-let* ((bg-dim (modus-themes-get-color-value 'bg-dim))
+              (fg-dim (modus-themes-get-color-value 'fg-dim))
+              (bg-blue
+               (modus-themes-get-color-value 'bg-blue-subtle))
+              (fg-blue (modus-themes-get-color-value 'blue-warmer))
+              (bg-yellow
+               (modus-themes-get-color-value 'bg-yellow-subtle))
+              (fg-yellow
+               (modus-themes-get-color-value 'yellow-warmer))
+              (bg-red (modus-themes-get-color-value 'bg-red-subtle))
+              (fg-red (modus-themes-get-color-value 'red-warmer))
+              (bg-magenta
+               (modus-themes-get-color-value 'bg-magenta-subtle))
+              (fg-magenta
+               (modus-themes-get-color-value 'magenta-warmer))
+              (bg-green
+               (modus-themes-get-color-value 'bg-green-subtle))
+              (fg-green (modus-themes-get-color-value 'green-warmer)))
+    (setq org-modern-todo-faces
+          `(("NEXT" :inherit mbtype-caps-bold-face
+             :background ,bg-blue
+             :foreground ,fg-blue)
+            ("WAIT" :inherit mbtype-caps-bold-face
+             :background ,bg-yellow
+             :foreground ,fg-yellow)
+            ("TODO" :inherit mbtype-caps-bold-face
+             :background ,bg-dim
+             :foreground ,fg-dim)
+            ("DONE" :inherit mbtype-caps-face
+             :background ,bg-green
+             :foreground ,fg-green)
+            ("CNCL" :inherit mbtype-caps-face
+             :background ,bg-dim
+             :foreground ,fg-dim
+             :strike-through t)
+            ("FAIL" :inherit mbtype-caps-bold-face
+             :background ,bg-red
+             :foreground ,fg-red))
+          org-modern-priority-faces
+          `((?A :inherit mbtype-caps-bold-face
+                :background ,bg-red
+                :foreground ,fg-red)
+            (?B :inherit mbtype-caps-bold-face
+                :background ,bg-magenta
+                :foreground ,fg-magenta)
+            (?C :inherit mbtype-caps-bold-face
+                :background ,bg-dim
+                :foreground ,fg-dim))
+          org-modern-tag-faces nil))
+
+  :hook
+  ;; Refresh `org-modern' badge colors after Modus theme changes.
+  (modus-themes-after-load-theme-hook
+   .
+   (lambda ()
+     (when-let* ((bg-dim (modus-themes-get-color-value 'bg-dim))
+                 (fg-dim (modus-themes-get-color-value 'fg-dim))
+                 (bg-blue
+                  (modus-themes-get-color-value 'bg-blue-subtle))
+                 (fg-blue
+                  (modus-themes-get-color-value 'blue-warmer))
+                 (bg-yellow
+                  (modus-themes-get-color-value 'bg-yellow-subtle))
+                 (fg-yellow
+                  (modus-themes-get-color-value 'yellow-warmer))
+                 (bg-red
+                  (modus-themes-get-color-value 'bg-red-subtle))
+                 (fg-red (modus-themes-get-color-value 'red-warmer))
+                 (bg-magenta
+                  (modus-themes-get-color-value 'bg-magenta-subtle))
+                 (fg-magenta
+                  (modus-themes-get-color-value 'magenta-warmer))
+                 (bg-green
+                  (modus-themes-get-color-value 'bg-green-subtle))
+                 (fg-green
+                  (modus-themes-get-color-value 'green-warmer)))
+       (setq org-modern-todo-faces
+             `(("NEXT" :inherit mbtype-caps-bold-face
+                :background ,bg-blue
+                :foreground ,fg-blue)
+               ("WAIT" :inherit mbtype-caps-bold-face
+                :background ,bg-yellow
+                :foreground ,fg-yellow)
+               ("TODO" :inherit mbtype-caps-bold-face
+                :background ,bg-dim
+                :foreground ,fg-dim)
+               ("DONE" :inherit mbtype-caps-face
+                :background ,bg-green
+                :foreground ,fg-green)
+               ("CNCL" :inherit mbtype-caps-face
+                :background ,bg-dim
+                :foreground ,fg-dim
+                :strike-through t)
+               ("FAIL" :inherit mbtype-caps-bold-face
+                :background ,bg-red
+                :foreground ,fg-red))
+             org-modern-priority-faces
+             `((?A :inherit mbtype-caps-bold-face
+                   :background ,bg-red
+                   :foreground ,fg-red)
+               (?B :inherit mbtype-caps-bold-face
+                   :background ,bg-magenta
+                   :foreground ,fg-magenta)
+               (?C :inherit mbtype-caps-bold-face
+                   :background ,bg-dim
+                   :foreground ,fg-dim))
+             org-modern-tag-faces nil)))))
+
+(use-package modus-themes
+  :after (org-super-agenda)
+  :functions (mbtype-call-suspended)
+
+  :config
+  ;; Style group headings as muted semibold eyebrows while keeping
+  ;; MBType Caps composition intact.
+  (let ((style
+         (lambda ()
+           (set-face-attribute 'org-super-agenda-header nil
+                               :inherit 'shadow
+                               :height 0.92
+                               :weight 'semibold))))
+    (if (bound-and-true-p mbtype-mode)
+        (mbtype-call-suspended style)
+      (funcall style)))
+
+  :hook
+  ;; Reapply the group eyebrow style after Modus theme changes.
+  (modus-themes-after-load-theme-hook
+   .
+   (lambda ()
+     (let ((style
+            (lambda ()
+              (set-face-attribute 'org-super-agenda-header nil
+                                  :inherit 'shadow
+                                  :height 0.92
+                                  :weight 'semibold))))
+       (if (bound-and-true-p mbtype-mode)
+           (mbtype-call-suspended style)
+         (funcall style))))))
 
 (use-package oc
   :after (bs-lib)
@@ -5508,10 +5688,6 @@
 
 (use-package org-modern
   :commands (org-modern-agenda)
-  :defines (org-modern-priority-faces
-            org-modern-tag-faces
-            org-modern-todo-faces)
-  :functions (modus-themes-get-color-value)
 
   :init
   ;; Enable modern rendering for `org-agenda' buffers before
@@ -5522,67 +5698,7 @@
   ;; Activate `org-modern-mode' when entering `org-mode'.  This
   ;; adjusts the visual presentation of headings, lists, blocks, and
   ;; tags to provide a cleaner and more consistent UI layer.
-  (org-mode-hook . org-modern-mode)
-
-  ;; Derive `org-modern' badge colors from the active Modus theme
-  ;; while inheriting `mbtype' Caps faces without double-scaling
-  ;; `org-modern-label'.
-  ((org-modern-mode-hook modus-themes-after-load-theme-hook)
-   .
-   (lambda ()
-     (when (fboundp 'modus-themes-get-color-value)
-       (when-let* ((bg-dim (modus-themes-get-color-value 'bg-dim))
-                   (fg-dim (modus-themes-get-color-value 'fg-dim))
-                   (bg-blue
-                    (modus-themes-get-color-value 'bg-blue-subtle))
-                   (fg-blue
-                    (modus-themes-get-color-value 'blue-warmer))
-                   (bg-yellow
-                    (modus-themes-get-color-value 'bg-yellow-subtle))
-                   (fg-yellow
-                    (modus-themes-get-color-value 'yellow-warmer))
-                   (bg-red
-                    (modus-themes-get-color-value 'bg-red-subtle))
-                   (fg-red (modus-themes-get-color-value 'red-warmer))
-                   (bg-magenta
-                    (modus-themes-get-color-value 'bg-magenta-subtle))
-                   (fg-magenta
-                    (modus-themes-get-color-value 'magenta-warmer))
-                   (bg-green
-                    (modus-themes-get-color-value 'bg-green-subtle))
-                   (fg-green
-                    (modus-themes-get-color-value 'green-warmer)))
-         (setq org-modern-todo-faces
-               `(("NEXT" :inherit mbtype-caps-bold-face
-                  :background ,bg-blue
-                  :foreground ,fg-blue)
-                 ("WAIT" :inherit mbtype-caps-bold-face
-                  :background ,bg-yellow
-                  :foreground ,fg-yellow)
-                 ("TODO" :inherit mbtype-caps-bold-face
-                  :background ,bg-dim
-                  :foreground ,fg-dim)
-                 ("DONE" :inherit mbtype-caps-face
-                  :background ,bg-green
-                  :foreground ,fg-green)
-                 ("CNCL" :inherit mbtype-caps-face
-                  :background ,bg-dim
-                  :foreground ,fg-dim
-                  :strike-through t)
-                 ("FAIL" :inherit mbtype-caps-bold-face
-                  :background ,bg-red
-                  :foreground ,fg-red))
-               org-modern-priority-faces
-               `((?A :inherit mbtype-caps-bold-face
-                     :background ,bg-red
-                     :foreground ,fg-red)
-                 (?B :inherit mbtype-caps-bold-face
-                     :background ,bg-magenta
-                     :foreground ,fg-magenta)
-                 (?C :inherit mbtype-caps-bold-face
-                     :background ,bg-dim
-                     :foreground ,fg-dim))
-               org-modern-tag-faces nil))))))
+  (org-mode-hook . org-modern-mode))
 
 (use-package org-modern-indent
   :hook
@@ -5644,8 +5760,7 @@
 
 (use-package org-super-agenda
   :after (org-agenda)
-  :functions (mbtype-call-suspended
-              org-super-agenda-mode)
+  :functions (org-super-agenda-mode)
 
   :custom
   ;; Omit extra blank lines around group headings so the agenda
@@ -5653,35 +5768,7 @@
   (org-super-agenda-header-separator "")
 
   :config
-  ;; Style group headings as muted semibold eyebrows while keeping
-  ;; MBType Caps composition intact.
-  (let ((style
-         (lambda ()
-           (set-face-attribute 'org-super-agenda-header nil
-                               :inherit 'shadow
-                               :height 0.92
-                               :weight 'semibold))))
-    (if (bound-and-true-p mbtype-mode)
-        (mbtype-call-suspended style)
-      (funcall style)))
   (org-super-agenda-mode +1)
-
-  :hook
-  ;; Reapply the group eyebrow style after Modus theme changes
-  ;; without eagerly loading `org-super-agenda'.
-  (modus-themes-after-load-theme-hook
-   .
-   (lambda ()
-     (when (facep 'org-super-agenda-header)
-       (let ((style
-              (lambda ()
-                (set-face-attribute 'org-super-agenda-header nil
-                                    :inherit 'shadow
-                                    :height 0.92
-                                    :weight 'semibold))))
-         (if (bound-and-true-p mbtype-mode)
-             (mbtype-call-suspended style)
-           (funcall style))))))
 
   :demand t)
 
