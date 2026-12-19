@@ -761,6 +761,7 @@ in
           proofread
           proofread-popup
           puni
+          quiver
           rainbow-delimiters
           recursion-indicator
           saveplace-pdf-view

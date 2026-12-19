@@ -1665,6 +1665,52 @@
                         #'string=)
              (cdr entry))))))
 
+(use-package modus-themes
+  :after (quiver-mode)
+  :functions (modus-themes-get-color-value quiver-refresh)
+
+  :config
+  ;; Derive `quiver' stroke and highlight faces from the active Modus
+  ;; palette once `quiver-mode' is loaded.
+  (when-let* ((fg (modus-themes-get-color-value 'cyan))
+              (bg-def
+               (modus-themes-get-color-value 'bg-cyan-subtle))
+              (fg-def (modus-themes-get-color-value 'fg-main))
+              (bg-ref
+               (modus-themes-get-color-value 'bg-cyan-nuanced)))
+    (set-face-attribute 'quiver-stroke nil :foreground fg)
+    (set-face-attribute 'quiver-definition nil
+                        :inherit 'unspecified
+                        :background bg-def
+                        :foreground fg-def
+                        :weight 'semibold)
+    (set-face-attribute 'quiver-reference nil
+                        :inherit 'unspecified
+                        :background bg-ref))
+
+  :hook
+  ;; Refresh `quiver' faces and redraw active native arrows after
+  ;; Modus theme changes.
+  (modus-themes-after-load-theme-hook
+   .
+   (lambda ()
+     (when-let* ((fg (modus-themes-get-color-value 'cyan))
+                 (bg-def
+                  (modus-themes-get-color-value 'bg-cyan-subtle))
+                 (fg-def (modus-themes-get-color-value 'fg-main))
+                 (bg-ref
+                  (modus-themes-get-color-value 'bg-cyan-nuanced)))
+       (set-face-attribute 'quiver-stroke nil :foreground fg)
+       (set-face-attribute 'quiver-definition nil
+                           :inherit 'unspecified
+                           :background bg-def
+                           :foreground fg-def
+                           :weight 'semibold)
+       (set-face-attribute 'quiver-reference nil
+                           :inherit 'unspecified
+                           :background bg-ref)
+       (quiver-refresh)))))
+
 (use-package nerd-icons-corfu
   :after (corfu)
   :commands (nerd-icons-corfu-formatter)
@@ -1733,6 +1779,17 @@
   ;; Keep delimiters balanced across programming buffers without
   ;; language-specific paren modes.
   (prog-mode-hook . puni-mode))
+
+(use-package quiver
+  :custom
+  ;; Route binding arrows around displayed glyphs and existing paths
+  ;; when space permits.
+  (quiver-routing 'obstacle-aware))
+
+(use-package quiver-eglot
+  :hook
+  ;; Enable semantic binding arrows in buffers managed by `eglot'.
+  (eglot-managed-mode-hook . quiver-eglot-setup))
 
 (use-package rainbow-delimiters
   :hook
@@ -1865,6 +1922,19 @@
   ( :map ctl-x-map
     ;; Press \\`C-x M-e' to expand macro-expression.
     ("M-e" . pp-macroexpand-last-sexp)))
+
+(use-package quiver-elisp
+  :config
+  ;; Preload `cl-extra' so `cl-some' does not autoload compiled
+  ;; bytecode while `quiver-elisp--analyze' binds `read-circle' nil.
+  (require 'cl-extra)
+
+  :hook
+  ;; Enable semantic binding arrows in Emacs Lisp buffers using the
+  ;; built-in `elisp-scope' analyzer.
+  ((emacs-lisp-mode-hook lisp-interaction-mode-hook)
+   .
+   quiver-elisp-setup))
 
 
 
