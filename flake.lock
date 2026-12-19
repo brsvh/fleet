@@ -53,11 +53,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797140007,
-        "narHash": "sha256-hXV6eG/shPEitw4kejWhjzbWiVdZFAX5dxCSr9ttUlc=",
+        "lastModified": 1797560020,
+        "narHash": "sha256-bwdis2fkzPgctxz0OWOyi6kXcL1wcOclG/InMB4YCjA=",
         "ref": "main",
-        "rev": "be07d6377e7cc50766633853aea1de23d52fa3aa",
-        "revCount": 1301,
+        "rev": "e6b018c5b5b3f30b61fdfb0f5278ecccad9ff9c1",
+        "revCount": 1305,
         "type": "git",
         "url": "https://github.com/brsvh/chinese-fonts-overlay.git"
       },
@@ -96,11 +96,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796925338,
-        "narHash": "sha256-qXGanHYAkL9Jrm1B95Objemsn1XQRIwNNgLMizboyeM=",
+        "lastModified": 1797272072,
+        "narHash": "sha256-KFW8PbTm27l0LlIF98I5TprjrFcnWW5trr3DjbMG04U=",
         "ref": "master",
-        "rev": "56ceacc7431bf090cfdb7ac397b95bc0c5d47f9a",
-        "revCount": 430,
+        "rev": "0dda8bf218e333833cb7490fab343f86c5e26237",
+        "revCount": 438,
         "type": "git",
         "url": "https://github.com/serokell/deploy-rs.git"
       },
@@ -138,11 +138,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796912355,
-        "narHash": "sha256-wqU68YYaaIq4x24qBe3IrlnOwxrB5DPYrHY2gbDIcWs=",
+        "lastModified": 1797487853,
+        "narHash": "sha256-VIwO+hqaTPucB9gInsZNw3VCpLr+irPc+nq6IVZhpAc=",
         "ref": "master",
-        "rev": "e1bafa5eb173b5449fd61e5cb39ec175418fb15e",
-        "revCount": 1427,
+        "rev": "a4a30114d91417e1cb2e211418eb8a952cbfd760",
+        "revCount": 1431,
         "type": "git",
         "url": "https://github.com/nix-community/disko.git"
       },
@@ -264,11 +264,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797628705,
-        "narHash": "sha256-QQGlV+GYDQ8i9QyF4hJZ8NnzBkVk4g5saZbpQ2/WbdM=",
+        "lastModified": 1797715908,
+        "narHash": "sha256-J4BbEZlb8EyhHIJ35AlnBrdKx5v2JjnhqZUTxrqJOBI=",
         "ref": "main",
-        "rev": "cc1a57f007eede558642869e7eda22790feba198",
-        "revCount": 27,
+        "rev": "a5bf1ec6ca296e0d280702d64fb311ab407e03d1",
+        "revCount": 28,
         "type": "git",
         "url": "https://github.com/brsvh/emacs-mbtype.git"
       },
@@ -288,11 +288,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796909962,
-        "narHash": "sha256-TyZRKbDFSkMS9XRPAUH1vU+3h1p0NPwQdmJmhNiynVk=",
+        "lastModified": 1797711270,
+        "narHash": "sha256-xD6cdudoaX53yrIYgbgSTBwBDV7WqZiXShNsD+SB84w=",
         "ref": "master",
-        "rev": "64091f237e75e28108af90c4c06010c75dc743df",
-        "revCount": 20525,
+        "rev": "dbd280c1f639d39238d3c106952f1ba098c0f133",
+        "revCount": 20575,
         "type": "git",
         "url": "https://github.com/nix-community/emacs-overlay.git"
       },
@@ -443,11 +443,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794718771,
-        "narHash": "sha256-3edxvSEsSydCs3FH3m0BQswY/84BhJeDdD4JVEVJmNY=",
+        "lastModified": 1797310776,
+        "narHash": "sha256-PQ1qpiIxrwuVJ7BLNrNbhMs9uAclCsR9Lb+tlP1kA3s=",
         "ref": "master",
-        "rev": "eb94ef1ca6da1029c0435cdb09fe269ddb5075cd",
-        "revCount": 679,
+        "rev": "6caf6f3f9e7352a8dff0b8cd83f9ae998e0d5a60",
+        "revCount": 683,
         "type": "git",
         "url": "https://github.com/hercules-ci/hercules-ci-effects.git"
       },
@@ -464,11 +464,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796790674,
-        "narHash": "sha256-QaGnMLLsQ5OAAZmbvCPVN3gzJbgQKctlXnc/ObujPvY=",
+        "lastModified": 1797701612,
+        "narHash": "sha256-vsrt3LMW0FZYh1oYJD2IWq3IHsS3ec9Js1DhaBrWd3U=",
         "ref": "master",
-        "rev": "24e60be4c1e46ad242ef55631be1eabcb5f4065e",
-        "revCount": 7688,
+        "rev": "3c830b3ed879d0919da958ec9f3e30ab54e736bc",
+        "revCount": 7706,
         "type": "git",
         "url": "https://github.com/nix-community/home-manager.git"
       },
@@ -501,11 +501,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797219397,
-        "narHash": "sha256-G5UXmmFqvBM4Hi6us2jmu+2Gbvnco9EEn/mJ3edUyJU=",
+        "lastModified": 1797711292,
+        "narHash": "sha256-gSGpmiLlqlb0DYkEIVpMookf0KFJBsLcayn1nGxqLos=",
         "ref": "main",
-        "rev": "52a5ac8da9e9f8e1e60ddd9814d035cf00a354de",
-        "revCount": 252,
+        "rev": "541ec984dd6c26c4ae9b73b1a1b94805f716846b",
+        "revCount": 260,
         "type": "git",
         "url": "https://github.com/brsvh/infix.git"
       },
@@ -561,11 +561,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796951918,
-        "narHash": "sha256-0ThEGATk7lA6i6XuNk+7shuDdQKscnc73Q73aaS7zh0=",
+        "lastModified": 1797710761,
+        "narHash": "sha256-BrXQ2FGdV7NY1PkgvtBabRPD5+Nxo2C8Pa3YwImvPP4=",
         "ref": "main",
-        "rev": "3c86edb22294daf3848ca9a86b0577276c52abb1",
-        "revCount": 26416,
+        "rev": "bffe9d97d5825d59e78875d155fd6aafde33e3c3",
+        "revCount": 27302,
         "type": "git",
         "url": "https://github.com/numtide/llm-agents.nix"
       },
@@ -699,11 +699,11 @@
     },
     "nixos": {
       "locked": {
-        "lastModified": 1796840808,
-        "narHash": "sha256-CiN1yJeCXmymj87irCF6TEvUCqZU7dRwN0C91bQ5t/Y=",
+        "lastModified": 1797460341,
+        "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
         "ref": "nixos-unstable",
-        "rev": "a349d4b3ce421fa2a68b233bf13609665ebf0884",
-        "revCount": 1139489,
+        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
+        "revCount": 1143916,
         "type": "git",
         "url": "https://github.com/NixOS/nixpkgs.git"
       },
@@ -723,11 +723,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1785762349,
-        "narHash": "sha256-jZhZkzAwc7f3exzcTDJWP2WCAchCv0iNC3UF/QsahdQ=",
+        "lastModified": 1797184887,
+        "narHash": "sha256-Z0iM55+w5aV4in4HWxaW59f2GmDpcpD6imwwUJmgbzg=",
         "ref": "trunk",
-        "rev": "a19a2a029fa180911bd89c554dca1616e10f4c1d",
-        "revCount": 327,
+        "rev": "d6a5bbf2124e734318b295fc6ed482611bf210dc",
+        "revCount": 328,
         "type": "git",
         "url": "https://github.com/nix-community/plasma-manager.git"
       },
@@ -788,11 +788,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796920792,
-        "narHash": "sha256-wDDXfhfm9ncWX2BpKq/OIiEDOtO59VcBGVnmJNZJJMQ=",
+        "lastModified": 1797666009,
+        "narHash": "sha256-gPhZtT84P9Pfr4iiGoQPn3jgxgXrdl/mejqc9wBjgiU=",
         "ref": "master",
-        "rev": "33323a2a71411c41414a6cd8e761ec76e436a2cc",
-        "revCount": 2392,
+        "rev": "de366177c8e99842f0abb5cc74fcff8dadda5e9e",
+        "revCount": 2401,
         "type": "git",
         "url": "https://github.com/oxalica/rust-overlay.git"
       },
