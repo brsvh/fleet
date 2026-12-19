@@ -264,11 +264,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797298920,
-        "narHash": "sha256-L/AnChIk0l8okNs1nzNHRAG83Ux7MhFsCksoFSsJOWA=",
+        "lastModified": 1797628705,
+        "narHash": "sha256-QQGlV+GYDQ8i9QyF4hJZ8NnzBkVk4g5saZbpQ2/WbdM=",
         "ref": "main",
-        "rev": "cd9c7ea2515240001d5fca91a14509bbf24450f7",
-        "revCount": 25,
+        "rev": "cc1a57f007eede558642869e7eda22790feba198",
+        "revCount": 27,
         "type": "git",
         "url": "https://github.com/brsvh/emacs-mbtype.git"
       },
