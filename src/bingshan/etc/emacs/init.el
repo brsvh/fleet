@@ -5525,7 +5525,8 @@
   (org-mode-hook . org-modern-mode)
 
   ;; Derive `org-modern' badge colors from the active Modus theme
-  ;; while retaining MBType Caps face inheritance.
+  ;; while inheriting `mbtype' Caps faces without double-scaling
+  ;; `org-modern-label'.
   ((org-modern-mode-hook modus-themes-after-load-theme-hook)
    .
    (lambda ()
@@ -5552,42 +5553,33 @@
                    (fg-green
                     (modus-themes-get-color-value 'green-warmer)))
          (setq org-modern-todo-faces
-               `(("NEXT" :inherit org-modern-todo
-                  :inverse-video nil
+               `(("NEXT" :inherit mbtype-caps-bold-face
                   :background ,bg-blue
                   :foreground ,fg-blue)
-                 ("WAIT" :inherit org-modern-todo
-                  :inverse-video nil
+                 ("WAIT" :inherit mbtype-caps-bold-face
                   :background ,bg-yellow
                   :foreground ,fg-yellow)
-                 ("TODO" :inherit org-modern-todo
-                  :inverse-video nil
+                 ("TODO" :inherit mbtype-caps-bold-face
                   :background ,bg-dim
                   :foreground ,fg-dim)
-                 ("DONE" :inherit org-modern-done
-                  :inverse-video nil
+                 ("DONE" :inherit mbtype-caps-face
                   :background ,bg-green
                   :foreground ,fg-green)
-                 ("CNCL" :inherit org-modern-done
-                  :inverse-video nil
+                 ("CNCL" :inherit mbtype-caps-face
                   :background ,bg-dim
                   :foreground ,fg-dim
                   :strike-through t)
-                 ("FAIL" :inherit org-modern-todo
-                  :inverse-video nil
+                 ("FAIL" :inherit mbtype-caps-bold-face
                   :background ,bg-red
                   :foreground ,fg-red))
                org-modern-priority-faces
-               `((?A :inherit org-modern-priority
-                     :inverse-video nil
+               `((?A :inherit mbtype-caps-bold-face
                      :background ,bg-red
                      :foreground ,fg-red)
-                 (?B :inherit org-modern-priority
-                     :inverse-video nil
+                 (?B :inherit mbtype-caps-bold-face
                      :background ,bg-magenta
                      :foreground ,fg-magenta)
-                 (?C :inherit org-modern-priority
-                     :inverse-video nil
+                 (?C :inherit mbtype-caps-bold-face
                      :background ,bg-dim
                      :foreground ,fg-dim))
                org-modern-tag-faces nil))))))
