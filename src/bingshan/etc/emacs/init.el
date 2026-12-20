@@ -5132,6 +5132,32 @@
 
   :demand t)
 
+(use-package bs-org-babel
+  :after (ob-core)
+  :commands (bs-org-babel-mode)
+
+  :custom
+  ;; Lazily load Babel backends for the configured programming, shell,
+  ;; and markup languages on first source-block use.
+  (bs-org-babel-languages '((C . t)
+                            (emacs-lisp . t)
+                            (haskell . t)
+                            (js . t)
+                            (latex . t)
+                            (lisp . t)
+                            (nix . t)
+                            (python . t)
+                            (rust . t)
+                            (scheme . t)
+                            (shell . t)
+                            (ts . ob-ts-node)
+                            (typescript . ob-ts-node)))
+
+  :config
+  (bs-org-babel-mode +1)
+
+  :demand t)
+
 (use-package hl-line
   :hook
   ;; Highlight the current row in `org-agenda' buffers.
@@ -5340,6 +5366,23 @@
        (if (bound-and-true-p mbtype-mode)
            (mbtype-call-suspended style)
          (funcall style))))))
+
+(use-package ob-lisp
+  :custom
+  ;; Evaluate Common Lisp Babel blocks through `sly' instead of SLIME.
+  (org-babel-lisp-eval-fn 'sly-eval))
+
+(use-package ob-ts-node
+  :defines (org-babel-tangle-lang-exts)
+
+  :custom
+  ;; Execute TypeScript Babel blocks with `tsx' instead of `ts-node'.
+  (ob-ts-node-command "tsx")
+
+  :config
+  ;; Register TypeScript file extensions for tangling.
+  (add-to-list 'org-babel-tangle-lang-exts '("ts" . "ts"))
+  (add-to-list 'org-babel-tangle-lang-exts '("typescript" . "ts")))
 
 (use-package oc
   :after (bs-lib)
@@ -5830,6 +5873,27 @@
   ( :map ctl-c-n-map
     ;; Select a reading list and refresh it with \\`g'.
     ("v" . org-ql-view)))
+
+(use-package org-src
+  :defines (org-src-lang-modes)
+
+  :config
+  ;; Map Org source blocks whose language names do not resolve through
+  ;; `major-mode-remap-alist' to their configured major modes.
+  (dolist (entry '(("json" . json-ts)
+                   ("lean" . nael)
+                   ("lean4" . nael)
+                   ("rust" . rust-ts)
+                   ("toml" . toml-ts)
+                   ("ts" . typescript-ts)
+                   ("tsx" . tsx-ts)
+                   ("typescript" . typescript-ts)))
+    (setf (alist-get (car entry)
+                     org-src-lang-modes
+                     nil
+                     nil
+                     #'string=)
+          (cdr entry))))
 
 (use-package org-super-agenda
   :after (org-agenda)

@@ -162,11 +162,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797569008,
-        "narHash": "sha256-A9DwKEAk6UzY4dQINH4cxvsvg4zA+fVkpXGogTAgP9Y=",
+        "lastModified": 1797775433,
+        "narHash": "sha256-KjHokx9lOulN+E/NI+/nf0iaJDHdoCRrYKNa4s/UXzw=",
         "ref": "main",
-        "rev": "ec7dc36fee8aee06cf031ebef386399cb519bfa4",
-        "revCount": 179,
+        "rev": "e13f52c77d611a4b4ce102ee47c7a7612b2b2dcf",
+        "revCount": 180,
         "type": "git",
         "url": "https://github.com/brsvh/emacs-bs.git"
       },

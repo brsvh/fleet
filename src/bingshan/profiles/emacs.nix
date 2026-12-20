@@ -392,6 +392,8 @@ in
       curl
       elan
       emacs-lsp-booster
+      gcc
+      ghc
       guile
       haskell-language-server
       hunspell
@@ -404,8 +406,11 @@ in
       pyright
       ripgrep
       rust-analyzer
+      rust-script
+      sbcl
       taplo
       tombi
+      tsx
       typescript
       unzip
       vscode-json-languageserver
@@ -745,6 +750,9 @@ in
           nix-mode
           nix-ts-mode
           nov
+          ob-nix
+          ob-rust
+          ob-ts-node
           olivetti
           orderless
           org-appear
