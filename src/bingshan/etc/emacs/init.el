@@ -638,10 +638,13 @@
   (prog-mode-hook . hl-line-mode))
 
 (use-package mbtype
-  :hook
-  ;; Apply MBType typography across graphical frames once the UI is
-  ;; ready, leaving terminal frames untouched.
-  (bs-first-ui-hook . mbtype-mode))
+  :commands (mbtype-mode)
+
+  :init
+  ;; Apply MBType typography after theme, padding, modeline, and
+  ;; adapter hooks finish setting up the initial UI, leaving terminal
+  ;; frames untouched.
+  (add-hook 'bs-first-ui-hook #'mbtype-mode 90))
 
 (use-package tessera
   :custom
