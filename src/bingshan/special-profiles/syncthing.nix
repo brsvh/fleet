@@ -12,6 +12,10 @@
     syncthing = {
       sync = {
         folders = {
+          books = {
+            path = "${config.home.homeDirectory}/doc/books";
+          };
+
           org = {
             extraIgnorePatterns = [
               "/calendar.org"
