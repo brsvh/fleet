@@ -5835,6 +5835,8 @@
   :no-require t)
 
 (use-package org-noter-core
+  :after (bs-lib)
+
   :custom
   ;; Keep reading sessions in the current frame.
   (org-noter-always-create-frame nil)
@@ -5845,11 +5847,25 @@
   ;; Preserve the frame when a reading session ends.
   (org-noter-kill-frame-at-session-end nil)
 
+  ;; Search and place standalone reading notes inside the Denote notes
+  ;; directory instead of `~/Documents'.
+  (org-noter-notes-search-path
+   (list (bs-path* org-directory "notes")))
+
   ;; Display the document and its notes side by side.
   (org-noter-notes-window-location 'horizontal-split)
 
   ;; Use the configured readers, including the terminal PDF fallback.
-  (org-noter-supported-modes '(doc-view-mode nov-mode pdf-view-mode)))
+  (org-noter-supported-modes '(doc-view-mode nov-mode pdf-view-mode))
+
+  :bind
+  ( :map org-noter-doc-mode-map
+    ;; Import the document outline as Org headings, matching `M-T'.
+    ("M-S" . org-noter-create-skeleton)
+
+    :map org-noter-notes-mode-map
+    ;; Import the document outline as Org headings, matching `M-T'.
+    ("M-S" . org-noter-create-skeleton)))
 
 (use-package org-ql-view
   :functions (denote-directory-files)
