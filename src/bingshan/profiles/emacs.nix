@@ -686,6 +686,7 @@ in
           consult-project-extra
           corfu
           corfu-candidate-overlay
+          curry-mode
           debbugs
           denote
           denote-explore
@@ -724,7 +725,6 @@ in
           gptel
           grip-mode
           haskell-mode
-          haskell-ts-mode
           hl-todo
           htmlize
           ibuffer-project

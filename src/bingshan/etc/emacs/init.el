@@ -1945,33 +1945,27 @@
 ;; Haskell Programs
 ;;
 
+(use-package curry-mode
+  :commands (curry-mode))
+
 (use-package eglot
   :hook
   ;; Automatically start or reuse an `eglot' session for Haskell
   ;; buffers.
-  (haskell-mode-hook . eglot-ensure))
-
-(use-package eglot
-  :hook
-  ;; Automatically start or reuse an `eglot' session for Tree-sitter
-  ;; Haskell buffers.
-  (haskell-ts-mode-hook . eglot-ensure))
+  ((curry-mode-hook haskell-mode-hook) . eglot-ensure))
 
 (use-package files
   :config
-  ;; Replace `haskell-mode' with `haskell-ts-mode' When a buffer would
+  ;; Replace `haskell-mode' with `curry-mode' when a buffer would
   ;; normally activate `haskell-mode'.
   (add-to-list 'major-mode-remap-alist
-               '(haskell-mode . haskell-ts-mode)
+               '(haskell-mode . curry-mode)
                t))
 
 (use-package haskell-mode
   :mode
-  ;; Associate haskell files with `haskell-mode'.
+  ;; Associate Haskell files with `haskell-mode'.
   ("\\.l?hs\\'" . haskell-mode))
-
-(use-package haskell-ts-mode
-  :commands (haskell-ts-mode))
 
 
 
