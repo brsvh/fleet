@@ -336,11 +336,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1793123872,
-        "narHash": "sha256-oLeGLf+uAzKs5SINzjIJGMMBtF37m9lvFgOhC3jB/Nw=",
+        "lastModified": 1797790260,
+        "narHash": "sha256-sXyU0zfrRo0GMAuCL5wqVb4ro5wZblYtSRlign3MJsM=",
         "ref": "main",
-        "rev": "7d0cd2a1e2cbe8c2c8839148691d508069178e9f",
-        "revCount": 171,
+        "rev": "ffe8311e492a72c0b7a6783c467468728d817607",
+        "revCount": 176,
         "type": "git",
         "url": "https://github.com/brsvh/emacs-tessera.git"
       },
