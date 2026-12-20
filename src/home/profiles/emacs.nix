@@ -18,6 +18,7 @@ let
     ;
 
   inherit (pkgs)
+    fetchFromGitHub
     linkFarm
     ;
 
@@ -29,8 +30,31 @@ let
     path = "${drv}/parser";
   };
 
+  # Use tek's maintained tree-sitter-haskell grammar instead of upstream.
+  treeSitterHaskell =
+    pkgs.tree-sitter.buildGrammar
+      {
+        generate = true;
+        language = "haskell";
+
+        src = fetchFromGitHub {
+          hash = "sha256-BbpNT1E7edx8/cc02J8D1Hl+k0trmyM1jbN3JlhiH+4=";
+          owner = "tek";
+          repo = "tree-sitter-haskell";
+          rev = "d0b03ca15c611504ba8a94f0aaa0fa47cf65a05b";
+        };
+
+        version = "1.0.0";
+      };
+
   treeSitterGrammars =
-    pipe pkgs.tree-sitter-grammars
+    pipe
+      (
+        pkgs.tree-sitter-grammars
+        // {
+          tree-sitter-haskell = treeSitterHaskell;
+        }
+      )
       [
         (filterAttrs (_: isDerivation))
         attrValues
