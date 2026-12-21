@@ -29,7 +29,7 @@ let
 
   prefix =
     if config.home.preferXdgDirectories then
-      "${config.xdg.configHome}/npm"
+      "${config.xdg.dataHome}/npm"
     else
       "${config.home.homeDirectory}/.npm";
 in
