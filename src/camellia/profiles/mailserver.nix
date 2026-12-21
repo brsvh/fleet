@@ -72,6 +72,12 @@ in
           config.sops.secrets."cloud@bingshan.org".path;
         sendOnly = true;
       };
+
+      "mastodon@bingshan.org" = {
+        passwordFile =
+          config.sops.secrets."mastodon@bingshan.org".path;
+        sendOnly = true;
+      };
     };
 
     domains = [
@@ -110,6 +116,12 @@ in
       };
 
       "cloud@bingshan.org" = {
+        restartUnits = [
+          "dovecot.service"
+        ];
+      };
+
+      "mastodon@bingshan.org" = {
         restartUnits = [
           "dovecot.service"
         ];
