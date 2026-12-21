@@ -1,8 +1,19 @@
 {
   config,
   home,
+  lib,
   ...
 }:
+let
+  inherit (config.xdg)
+    cacheHome
+    stateHome
+    ;
+
+  inherit (lib)
+    mkIf
+    ;
+in
 {
   imports = [
     home.profiles.npm
@@ -10,12 +21,15 @@
   ];
 
   home = {
-    sessionVariables = {
-      NODE_REPL_HISTORY = "${config.xdg.stateHome}/node/repl_history";
-    };
+    sessionVariables =
+      mkIf config.home.preferXdgDirectories
+        {
+          NODE_COMPILE_CACHE = "${cacheHome}/node/compile-cache";
+          NODE_REPL_HISTORY = "${stateHome}/node/repl_history";
+        };
   };
 
-  xdg = {
+  xdg = mkIf config.home.preferXdgDirectories {
     stateFile = {
       "node/.keep" = {
         text = ''
