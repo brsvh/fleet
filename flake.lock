@@ -162,11 +162,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797775433,
-        "narHash": "sha256-KjHokx9lOulN+E/NI+/nf0iaJDHdoCRrYKNa4s/UXzw=",
+        "lastModified": 1797929444,
+        "narHash": "sha256-v2/0v5XcpJgfz6R7Ed8XNW+1pkd5zYkpNeJ1+x/RIPU=",
         "ref": "main",
-        "rev": "e13f52c77d611a4b4ce102ee47c7a7612b2b2dcf",
-        "revCount": 180,
+        "rev": "2b36b5aa525819be5d5c52081ab161b941df6b91",
+        "revCount": 181,
         "type": "git",
         "url": "https://github.com/brsvh/emacs-bs.git"
       },
@@ -210,11 +210,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797215446,
-        "narHash": "sha256-hR3WmaJoZeodadkoO0iwzRTA6VFSrYENN9k5vEnqAgI=",
+        "lastModified": 1797931334,
+        "narHash": "sha256-JKx1iAeRXX3ZtGSyrA1vgExzroB/aTxR5CTDD+Rqloo=",
         "ref": "main",
-        "rev": "9e5b6e0d1bdbbade86c4663fe2dfed92d29d75a5",
-        "revCount": 29,
+        "rev": "7793d19582125c97e91539b6c6984b93c02b1639",
+        "revCount": 31,
         "type": "git",
         "url": "https://github.com/brsvh/emacs-ghostel-dwim.git"
       },
@@ -264,11 +264,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797715908,
-        "narHash": "sha256-J4BbEZlb8EyhHIJ35AlnBrdKx5v2JjnhqZUTxrqJOBI=",
+        "lastModified": 1797931863,
+        "narHash": "sha256-IPNv9FT2yxXanIVjDnRLT8EwfAsDyFdbQTYOc1obbnM=",
         "ref": "main",
-        "rev": "a5bf1ec6ca296e0d280702d64fb311ab407e03d1",
-        "revCount": 28,
+        "rev": "cff4952f01ba6499565738b22962257611ecdbb3",
+        "revCount": 30,
         "type": "git",
         "url": "https://github.com/brsvh/emacs-mbtype.git"
       },
