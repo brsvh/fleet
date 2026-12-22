@@ -666,6 +666,7 @@ in
           auctex
           beframe
           benchmark-init
+          biblio
           blamer
           bs
           bufferlo

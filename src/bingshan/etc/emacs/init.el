@@ -3572,6 +3572,14 @@
           (funcall start buffer))))))
 
 (use-package pdf-tools
+  :defines (pdf-tools-enabled-modes)
+
+  :config
+  ;; Trim wide PDF page margins automatically for denser reading of
+  ;; two-column papers; press \\`s r' to restore the full page.
+  (add-to-list 'pdf-tools-enabled-modes
+               'pdf-view-auto-slice-minor-mode)
+
   :hook
   ;; Enable search, links, outlines and annotations when a PDF opens.
   ;; Nix provides the server, so no runtime installer is needed.
@@ -4287,6 +4295,39 @@
 
 
 ;;
+;; Biblio
+;;
+
+(use-package biblio-core
+  :after (bs-ext)
+
+  :custom
+  ;; Generate uniform BibTeX keys when importing new records.
+  (biblio-bibtex-use-autokey t)
+
+  :bind
+  ( :map ctl-c-r-map
+    ;; Search bibliographic databases (CrossRef, arXiv, DBLP, etc.).
+    ("l" . biblio-lookup)))
+
+(use-package biblio-doi
+  :after (bs-ext)
+
+  :bind
+  ( :map ctl-c-r-map
+    ;; Fetch and insert a BibTeX entry directly from its DOI.
+    ("d" . biblio-doi-insert-bibtex)))
+
+(use-package biblio-download
+  :after (bs-lib)
+
+  :custom
+  ;; Save PDFs downloaded via `biblio' into the synced papers folder.
+  (biblio-download-directory (bs-path* "~/doc/papers/")))
+
+
+
+;;
 ;; Citar
 ;;
 
@@ -4294,8 +4335,14 @@
   :after (bs-lib)
 
   :custom
-  ;; Bibliography entries refer to documents through their file field.
+  ;; Store bibliography entries in a single BibTeX file under
+  ;; `org-directory'.
   (citar-bibliography (list (bs-path org-directory "library.bib")))
+
+  ;; Search synced paper and book folders for `<citekey>.pdf' files
+  ;; without requiring manual `file' fields in `library.bib'.
+  (citar-library-paths (list (bs-path* "~/doc/papers/")
+                             (bs-path* "~/doc/books/")))
 
   :bind
   ( :map ctl-c-n-map
@@ -4321,6 +4368,9 @@
   ;; Let `org-noter' manage the document and notes layout on request.
   (citar-denote-open-attachment nil)
 
+  ;; Prompt for a Denote template when creating a bibliographic note.
+  (citar-denote-template t)
+
   :config
   (citar-denote-mode +1)
 
@@ -4331,7 +4381,7 @@
 
   :bind
   ( :map ctl-c-n-map
-    ;; Associate an existing book note with a bibliography entry.
+    ;; Associate an existing note with a bibliography entry.
     ("k" . (lambda ()
              (interactive)
              (require 'citar)
@@ -4563,6 +4613,7 @@
                            "emacs"
                            "journal"
                            "meeting"
+                           "paper"
                            "person"
                            "project"
                            "reference"))
@@ -4581,7 +4632,7 @@
   ;; Sort keywords alphabetically when writing them to front matter.
   (denote-sort-keywords t)
 
-  ;; Keep book metadata and reading notes under one document heading.
+  ;; Keep book and paper reading notes under one document heading.
   (denote-templates
    (list
     (cons 'book
@@ -4596,7 +4647,28 @@
              ":YEAR:\n"
              ":READING_STATUS: planned\n"
              ":READING_STATUS_ALL: planned reading finished paused\n"
-             ":END:\n\n** Summary\n\n** Notes\n\n** Questions\n")))))
+             ":END:\n\n** Summary\n\n** Notes\n\n** Questions\n")))
+    (cons 'paper
+          (lambda ()
+            ;; Read file tags after `denote' inserts the front matter.
+            (org-set-regexps-and-options t)
+            (concat
+             "* " (denote-retrieve-front-matter-title-value
+                   buffer-file-name 'org)
+             "\n:PROPERTIES:\n"
+             ":AUTHOR:\n"
+             ":YEAR:\n"
+             ":VENUE:\n"
+             ":READING_STATUS: planned\n"
+             ":READING_STATUS_ALL: planned reading finished paused\n"
+             ":END:\n\n"
+             "** One-liner\n\n"
+             "** Problem\n\n"
+             "** Method\n\n"
+             "** Evaluation\n\n"
+             "** Takeaways\n\n"
+             "** Notes\n\n"
+             "** Questions\n")))))
 
   :config
   ;; Enable automatic buffer renaming to keep buffer names in sync
@@ -4617,6 +4689,15 @@
     ;; Insert links to existing `denote' notes, with interactive
     ;; selection and completion.
     ("L" . denote-add-links)
+
+    ;; Create an Org paper note; `org-noter' associates its document.
+    ("P" . (lambda ()
+             (interactive)
+             (require 'denote)
+             (denote (denote-title-prompt)
+                     '("paper") 'org nil nil 'paper)
+             (goto-char (point-min))
+             (outline-next-heading)))
 
     ;; Rename the current note using its front matter as the source of
     ;; truth for title and keywords.
@@ -6085,18 +6166,20 @@
 
   :config
   ;; Keep reading states separate from the GTD task workflow.
-  (dolist (status '("planned" "reading" "finished" "paused"))
-    (let ((name (concat "Books: " (capitalize status))))
-      (setf (alist-get name org-ql-views nil nil #'equal)
-            (list
-             :buffers-files
-             (lambda ()
-               (require 'denote)
-               (denote-directory-files "\\.org\\'" nil t nil t))
-             :query `(and (tags "book")
-                          (property "READING_STATUS" ,status
-                                    :inherit nil))
-             :title name))))
+  (dolist (spec '(("Books" . "book")
+                  ("Papers" . "paper")))
+    (dolist (status '("planned" "reading" "finished" "paused"))
+      (let ((name (format "%s: %s" (car spec) (capitalize status))))
+        (setf (alist-get name org-ql-views nil nil #'equal)
+              (list
+               :buffers-files
+               (lambda ()
+                 (require 'denote)
+                 (denote-directory-files "\\.org\\'" nil t nil t))
+               :query `(and (tags ,(cdr spec))
+                            (property "READING_STATUS" ,status
+                                      :inherit nil))
+               :title name)))))
 
   :bind
   ( :map ctl-c-n-map
