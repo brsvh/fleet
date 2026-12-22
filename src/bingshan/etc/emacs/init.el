@@ -703,8 +703,8 @@
   :after (bs-ext)
 
   :config
-  ;; Inherit `search-map' under `C-c s' so search commands remain
-  ;; reachable when minor modes bind `M-s' and can be extended.
+  ;; Inherit `search-map' under \\`C-c s' so search commands remain
+  ;; reachable when minor modes bind \\`M-s' and can be extended.
   (set-keymap-parent ctl-c-s-map search-map)
 
   :demand t
@@ -2024,7 +2024,7 @@
                     :source-syntax ".load {{file}}")
    t)
 
-  ;; Bind Node.js REPL commands under `C-c m r'.
+  ;; Bind Node.js REPL commands under \\`C-c m r'.
   (keymap-set js-mode-map "C-c m r" termint-node-map)
   (keymap-set js-ts-mode-map "C-c m r" termint-node-map)
 
@@ -2171,7 +2171,7 @@
      :source-syntax "import {{file}}")
    t)
 
-  ;; Bind Nix REPL commands under `C-c m r'.
+  ;; Bind Nix REPL commands under \\`C-c m r'.
   (keymap-set nix-ts-mode-map "C-c m r" termint-nix-map)
 
   :demand t)
@@ -2227,7 +2227,7 @@
      :source-syntax termint-ipython-source-syntax-template)
    t)
 
-  ;; Bind Python REPL commands under `C-c m r'.
+  ;; Bind Python REPL commands under \\`C-c m r'.
   (keymap-set python-base-mode-map "C-c m r" termint-ipython-map)
 
   :demand t)
@@ -2353,7 +2353,7 @@
      :source-syntax termint-bash-source-syntax-template)
    t)
 
-  ;; Bind Bash REPL commands under `C-c m r'.
+  ;; Bind Bash REPL commands under \\`C-c m r'.
   (keymap-set sh-mode-map "C-c m r" termint-bash-map)
   (keymap-set bash-ts-mode-map "C-c m r" termint-bash-map)
 
@@ -2438,7 +2438,7 @@
      :end-pattern '(:single-line "\r" :multi-lines "\r\C-d"))
    t)
 
-  ;; Bind TypeScript REPL commands under `C-c m r'.
+  ;; Bind TypeScript REPL commands under \\`C-c m r'.
   (keymap-set typescript-ts-mode-map "C-c m r" termint-tsx-map)
   (keymap-set tsx-ts-mode-map "C-c m r" termint-tsx-map)
 
@@ -4142,7 +4142,7 @@
          (font-lock-remove-keywords nil git-commit-font-lock-keywords)
          (font-lock-add-keywords nil git-commit-font-lock-keywords)
          (font-lock-flush)
-         ;; Bind `C-c C-l' to generate GNU ChangeLog entries for
+         ;; Bind \\`C-c C-l' to generate GNU ChangeLog entries for
          ;; Emacs commits.
          (use-local-map (copy-keymap (current-local-map)))
          (keymap-local-set "C-c C-l" #'magit-generate-changelog))))
@@ -5804,7 +5804,8 @@
   :config
   ;; Replace the default Engage view spec with the unified four-block
   ;; layout without locking `org-agenda-span', so native span switches
-  ;; (`v d', `v w', `v f', `v m', `f', `b') work directly.
+  ;; (\\`v d', \\`v w', \\`v f', \\`v m', \\`f', \\`b') work
+  ;; directly.
   (define-advice org-gtd-engage-view-spec
       (:override () bs-unified-engage)
     "Return the unified GTD Engage view specification."
@@ -6033,11 +6034,11 @@
 
   :bind
   ( :map org-noter-doc-mode-map
-    ;; Import the document outline as Org headings, matching `M-T'.
+    ;; Import the document outline as Org headings, matching \\`M-T'.
     ("M-S" . org-noter-create-skeleton)
 
     :map org-noter-notes-mode-map
-    ;; Import the document outline as Org headings, matching `M-T'.
+    ;; Import the document outline as Org headings, matching \\`M-T'.
     ("M-S" . org-noter-create-skeleton)))
 
 (use-package org-ql-view
@@ -6210,7 +6211,7 @@
   ;; Enable automatic scoring while retaining chronological sorting.
   (elfeed-score-enable t)
 
-  ;; Bind `=' in the search buffer to the `elfeed-score' prefix map.
+  ;; Bind \\`=' in the search buffer to the `elfeed-score' prefix map.
   (keymap-set elfeed-search-mode-map "=" elfeed-score-map)
 
   :demand t)
