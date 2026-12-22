@@ -24,6 +24,10 @@
 
             path = "${config.home.homeDirectory}/doc/org";
           };
+
+          papers = {
+            path = "${config.home.homeDirectory}/doc/papers";
+          };
         };
       };
     };
