@@ -2015,15 +2015,14 @@
   :after (js)
   :defines (js-mode-map js-ts-mode-map termint-node-map)
 
-  :preface
-  (eval-when-compile
-    (require 'termint))
-
   :config
-  ;; Define a Node.js REPL schema for JavaScript buffers.
-  (termint-define "node" "node"
-                  :bracketed-paste-p t
-                  :source-syntax ".load {{file}}")
+  ;; Define a Node.js REPL schema at runtime to avoid macro-expanding
+  ;; `termint-define' inside a closure during native compilation.
+  (eval
+   '(termint-define "node" "node"
+                    :bracketed-paste-p t
+                    :source-syntax ".load {{file}}")
+   t)
 
   ;; Bind Node.js REPL commands under `C-c m r'.
   (keymap-set js-mode-map "C-c m r" termint-node-map)
@@ -2155,23 +2154,22 @@
   :after (nix-ts-mode)
   :defines (nix-ts-mode-map termint-nix-map)
 
-  :preface
-  (eval-when-compile
-    (require 'termint))
-
   :config
   ;; Define a Nix REPL schema that loads the enclosing flake root
-  ;; when present and falls back to a bare `nix repl'.
-  (termint-define
-   "nix"
-   (lambda ()
-     (if-let* ((root (locate-dominating-file default-directory
-                                             "flake.nix")))
-         (format "nix repl %s"
-                 (shell-quote-argument (expand-file-name root)))
-       "nix repl"))
-   :bracketed-paste-p t
-   :source-syntax "import {{file}}")
+  ;; when present.  Disable bracketed paste because `nix repl' uses
+  ;; `editline', which leaks `0~' and `1~' escape fragments.
+  (eval
+   '(termint-define
+     "nix"
+     (lambda ()
+       (if-let* ((root (locate-dominating-file default-directory
+                                               "flake.nix")))
+           (format "nix repl %s"
+                   (shell-quote-argument (expand-file-name root)))
+         "nix repl"))
+     :bracketed-paste-p nil
+     :source-syntax "import {{file}}")
+   t)
 
   ;; Bind Nix REPL commands under `C-c m r'.
   (keymap-set nix-ts-mode-map "C-c m r" termint-nix-map)
@@ -2215,18 +2213,19 @@
             termint-ipython-source-syntax-template)
   :functions (termint-ipython-cmd-function)
 
-  :preface
-  (eval-when-compile
-    (require 'termint))
-
   :config
   ;; Define an IPython REPL schema using the project virtualenv
   ;; binary when available, falling back to the global `ipython'.
-  (termint-define
-   "ipython"
-   #'termint-ipython-cmd-function
-   :bracketed-paste-p t
-   :source-syntax termint-ipython-source-syntax-template)
+  ;; Send a trailing blank line for multiline blocks so indented
+  ;; suites execute immediately.
+  (eval
+   '(termint-define
+     "ipython"
+     #'termint-ipython-cmd-function
+     :bracketed-paste-p t
+     :end-pattern '(:single-line "\r" :multi-lines "\r\r")
+     :source-syntax termint-ipython-source-syntax-template)
+   t)
 
   ;; Bind Python REPL commands under `C-c m r'.
   (keymap-set python-base-mode-map "C-c m r" termint-ipython-map)
@@ -2344,17 +2343,15 @@
             termint-bash-map
             termint-bash-source-syntax-template)
 
-  :preface
-  (eval-when-compile
-    (require 'termint))
-
   :config
   ;; Define a Bash REPL schema for interactive shell scripting.
-  (termint-define
-   "bash"
-   "bash"
-   :bracketed-paste-p t
-   :source-syntax termint-bash-source-syntax-template)
+  (eval
+   '(termint-define
+     "bash"
+     "bash"
+     :bracketed-paste-p t
+     :source-syntax termint-bash-source-syntax-template)
+   t)
 
   ;; Bind Bash REPL commands under `C-c m r'.
   (keymap-set sh-mode-map "C-c m r" termint-bash-map)
@@ -2427,15 +2424,19 @@
             tsx-ts-mode-map
             typescript-ts-mode-map)
 
-  :preface
-  (eval-when-compile
-    (require 'termint))
-
   :config
-  ;; Define a TypeScript REPL schema backed by `tsx'.
-  (termint-define "tsx" "tsx"
-                  :bracketed-paste-p t
-                  :source-syntax ".load {{file}}")
+  ;; Define a TypeScript REPL schema backed by `tsx'.  Wrap
+  ;; multiline snippets in Node's `.editor' mode because `tsx'
+  ;; transforms line-by-line input and `.load' fails on multiline
+  ;; typed blocks.
+  (eval
+   '(termint-define
+     "tsx"
+     "tsx"
+     :bracketed-paste-p nil
+     :start-pattern '(:single-line "" :multi-lines ".editor\r")
+     :end-pattern '(:single-line "\r" :multi-lines "\r\C-d"))
+   t)
 
   ;; Bind TypeScript REPL commands under `C-c m r'.
   (keymap-set typescript-ts-mode-map "C-c m r" termint-tsx-map)
