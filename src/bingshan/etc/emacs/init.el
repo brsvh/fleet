@@ -6094,6 +6094,10 @@
   ;; layout pass controls vertical spacing consistently.
   (org-super-agenda-header-separator "")
 
+  ;; Suppress the echo-area message when `org-super-agenda-mode' is
+  ;; toggled.
+  (org-super-agenda-show-message nil)
+
   :config
   (org-super-agenda-mode +1)
 
