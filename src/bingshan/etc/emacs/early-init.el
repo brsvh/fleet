@@ -65,15 +65,14 @@
 ;;
 
 (use-package comp
+  :functions (startup-redirect-eln-cache)
+
   :init
-  ;; After Emacs 28.1, native compilation is available.  It looks for
-  ;; the first entry of `native-comp-eln-load-path', which holds the
-  ;; compiled .eln files to speed up startup and execution.  We want
-  ;; the eln-cache to live in our cache directory (by default the
-  ;; eln-cache subdirectory under `user-emacs-directory'), so we
-  ;; replace its first element with our custom path.
-  (setcar native-comp-eln-load-path
-          (bs-path bs-cache-directory "eln-cache/")))
+  ;; Redirect native-compiled `.eln' files out of
+  ;; `user-emacs-directory' and into our cache directory.
+  (when (fboundp 'startup-redirect-eln-cache)
+    (startup-redirect-eln-cache
+     (bs-path bs-cache-directory "eln-cache/"))))
 
 (use-package emacs
   :init

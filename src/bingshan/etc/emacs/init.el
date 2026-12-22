@@ -3656,6 +3656,13 @@
   ;; separate lookup step in command-driven buffers.
   (comint-mode-hook . corfu-mode))
 
+(use-package esh-mode
+  :after (bs-lib)
+
+  :custom
+  ;; Keep Eshell history and session state under our state directory.
+  (eshell-directory-name (bs-path bs-state-directory "eshell/")))
+
 (use-package ghostel
   :defines (server-name server-socket-dir)
 
@@ -3810,6 +3817,14 @@
 ;; Saving Emacs Sessions (info "(emacs) Saving Emacs Sessions")
 ;;
 
+(use-package multisession
+  :after (bs-lib)
+
+  :custom
+  ;; Store built-in multisession state under our state directory.
+  (multisession-directory
+   (bs-path bs-state-directory "multisession/")))
+
 (use-package saveplace
   :after (bs-lib)
 
@@ -3863,10 +3878,32 @@
 ;; (info "(emacs) Hyperlinking")
 ;;
 
+(use-package eww
+  :after (bs-lib)
+
+  :custom
+  ;; Keep EWW bookmarks under our data directory.
+  (eww-bookmarks-directory (bs-path bs-data-directory "eww/")))
+
 (use-package goto-addr
   :hook
   ;; Make URLs in source comments and strings directly accessible.
   (prog-mode-hook . goto-address-prog-mode))
+
+(use-package url
+  :after (bs-lib)
+
+  :custom
+  ;; Keep URL cookies, history, and related state under our state
+  ;; directory.
+  (url-configuration-directory (bs-path bs-state-directory "url/")))
+
+(use-package url-cache
+  :after (bs-lib)
+
+  :custom
+  ;; Keep URL response caches under our cache directory.
+  (url-cache-directory (bs-path bs-cache-directory "url/")))
 
 
 
@@ -6275,11 +6312,14 @@
 
 (use-package tramp-cache
   :after (bs-lib)
+  :defines (tramp-persistency-file-name)
 
-  :custom
-  ;; Save the connection history we created with `tramp'.
-  (tramp-persistency-file-name (bs-path* bs-state-directory
-                                         "tramp/connections.el")))
+  :init
+  ;; Bind `tramp-persistency-file-name' before `tramp-loaddefs' runs
+  ;; its autoloaded `defvar', which would otherwise ignore a deferred
+  ;; `:custom' entry and write to `user-emacs-directory'.
+  (setq tramp-persistency-file-name
+        (bs-path* bs-state-directory "tramp/connections.el")))
 
 
 
