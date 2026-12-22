@@ -1967,6 +1967,14 @@
   ;; Associate Haskell files with `haskell-mode'.
   ("\\.l?hs\\'" . haskell-mode))
 
+(use-package project
+  :defines (project-vc-extra-root-markers)
+
+  :config
+  ;; Recognize Cabal and Stack workspace roots outside VC repos.
+  (dolist (marker '("cabal.project" "stack.yaml"))
+    (add-to-list 'project-vc-extra-root-markers marker t)))
+
 
 
 ;;
@@ -2085,6 +2093,14 @@
   :mode
   ;; Associate Lean source files with `nael-mode'.
   ("\\.lean\\'" . nael-mode))
+
+(use-package project
+  :defines (project-vc-extra-root-markers)
+
+  :config
+  ;; Recognize Lean 4 Lake and toolchain roots outside VC repos.
+  (dolist (marker '("lean-toolchain" "lakefile.toml" "lakefile.lean"))
+    (add-to-list 'project-vc-extra-root-markers marker t)))
 
 
 
@@ -2235,6 +2251,14 @@
      (setq-local eglot-workspace-configuration
                  '(:rust-analyzer (:check (:command "clippy")))))))
 
+(use-package project
+  :defines (project-vc-extra-root-markers)
+
+  :config
+  ;; Recognize Cargo workspace roots outside VC repos without
+  ;; splitting workspace member crates on `Cargo.toml'.
+  (add-to-list 'project-vc-extra-root-markers "Cargo.lock" t))
+
 (use-package rust-ts-mode
   :mode
   ;; Associate Rust source files with `rust-ts-mode'.
@@ -2288,6 +2312,14 @@
   :hook
   ;; Expand Scheme macros through Geiser in REPL buffers.
   (geiser-repl-mode-hook . macrostep-geiser-setup))
+
+(use-package project
+  :defines (project-vc-extra-root-markers)
+
+  :config
+  ;; Recognize Guix and Guile Hall project roots outside VC repos.
+  (dolist (marker '("guix.scm" "hall.scm"))
+    (add-to-list 'project-vc-extra-root-markers marker t)))
 
 (use-package puni
   :hook
@@ -2639,10 +2671,15 @@
 
 (use-package project
   :after (bs-lib)
+  :defines (project-vc-extra-root-markers)
 
   :custom
   ;; Persist projects list.
-  (project-list-file (bs-path bs-state-directory "projects.el")))
+  (project-list-file (bs-path bs-state-directory "projects.el"))
+
+  :config
+  ;; Recognize explicit `.project' root markers outside VC repos.
+  (add-to-list 'project-vc-extra-root-markers ".project" t))
 
 (use-package tabspaces
   :custom
