@@ -2028,6 +2028,16 @@
   (keymap-set js-mode-map "C-c m r" termint-node-map)
   (keymap-set js-ts-mode-map "C-c m r" termint-node-map)
 
+  ;; Show Node.js REPL buffers in the shared bottom side window.
+  ;; Match by buffer name because `termint' displays a new `ghostel'
+  ;; buffer before `ghostel-exec' enables `ghostel-mode'.
+  (add-to-list 'display-buffer-alist
+               '("\\`\\*node\\*"
+                 (display-buffer-in-side-window)
+                 (side . bottom)
+                 (slot . 0)
+                 (window-height . 0.35)))
+
   :demand t)
 
 
@@ -2174,6 +2184,16 @@
   ;; Bind Nix REPL commands under \\`C-c m r'.
   (keymap-set nix-ts-mode-map "C-c m r" termint-nix-map)
 
+  ;; Show Nix REPL buffers in the shared bottom side window.  Match
+  ;; by buffer name because `termint' displays a new `ghostel' buffer
+  ;; before `ghostel-exec' enables `ghostel-mode'.
+  (add-to-list 'display-buffer-alist
+               '("\\`\\*nix\\*"
+                 (display-buffer-in-side-window)
+                 (side . bottom)
+                 (slot . 0)
+                 (window-height . 0.35)))
+
   :demand t)
 
 
@@ -2229,6 +2249,16 @@
 
   ;; Bind Python REPL commands under \\`C-c m r'.
   (keymap-set python-base-mode-map "C-c m r" termint-ipython-map)
+
+  ;; Show IPython REPL buffers in the shared bottom side window.
+  ;; Match by buffer name because `termint' displays a new `ghostel'
+  ;; buffer before `ghostel-exec' enables `ghostel-mode'.
+  (add-to-list 'display-buffer-alist
+               '("\\`\\*ipython\\*"
+                 (display-buffer-in-side-window)
+                 (side . bottom)
+                 (slot . 0)
+                 (window-height . 0.35)))
 
   :demand t)
 
@@ -2357,6 +2387,16 @@
   (keymap-set sh-mode-map "C-c m r" termint-bash-map)
   (keymap-set bash-ts-mode-map "C-c m r" termint-bash-map)
 
+  ;; Show Bash REPL buffers in the shared bottom side window.  Match
+  ;; by buffer name because `termint' displays a new `ghostel' buffer
+  ;; before `ghostel-exec' enables `ghostel-mode'.
+  (add-to-list 'display-buffer-alist
+               '("\\`\\*bash\\*"
+                 (display-buffer-in-side-window)
+                 (side . bottom)
+                 (slot . 0)
+                 (window-height . 0.35)))
+
   :demand t)
 
 
@@ -2412,12 +2452,6 @@
    .
    eglot-ensure))
 
-(use-package typescript-ts-mode
-  :mode
-  ;; Associate TypeScript source files with their Tree-sitter modes.
-  ("\\.[cm]?ts\\'" . typescript-ts-mode)
-  ("\\.tsx\\'" . tsx-ts-mode))
-
 (use-package termint
   :after (typescript-ts-mode)
   :defines (termint-tsx-map
@@ -2442,7 +2476,23 @@
   (keymap-set typescript-ts-mode-map "C-c m r" termint-tsx-map)
   (keymap-set tsx-ts-mode-map "C-c m r" termint-tsx-map)
 
+  ;; Show TypeScript REPL buffers in the shared bottom side window.
+  ;; Match by buffer name because `termint' displays a new `ghostel'
+  ;; buffer before `ghostel-exec' enables `ghostel-mode'.
+  (add-to-list 'display-buffer-alist
+               '("\\`\\*tsx\\*"
+                 (display-buffer-in-side-window)
+                 (side . bottom)
+                 (slot . 0)
+                 (window-height . 0.35)))
+
   :demand t)
+
+(use-package typescript-ts-mode
+  :mode
+  ;; Associate TypeScript source files with their Tree-sitter modes.
+  ("\\.[cm]?ts\\'" . typescript-ts-mode)
+  ("\\.tsx\\'" . tsx-ts-mode))
 
 
 
@@ -3647,18 +3697,7 @@
 (use-package termint
   :custom
   ;; Run `termint' REPL sessions inside `ghostel' terminal buffers.
-  (termint-backend 'ghostel)
-
-  :config
-  ;; Show `termint' REPL buffers in the shared bottom side window.
-  ;; Match by buffer name as well because `termint' displays a new
-  ;; `ghostel' buffer before `ghostel-exec' enables `ghostel-mode'.
-  (add-to-list 'display-buffer-alist
-               '("\\`\\*\\(?:bash\\|ipython\\|nix\\|node\\|tsx\\)\\*"
-                 (display-buffer-in-side-window)
-                 (side . bottom)
-                 (slot . 0)
-                 (window-height . 0.35))))
+  (termint-backend 'ghostel))
 
 (use-package with-editor
   :bind
