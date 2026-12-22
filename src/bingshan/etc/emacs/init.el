@@ -2003,6 +2003,26 @@
   ;; Associate JavaScript source files with `js-mode'.
   ("\\.\\(?:[cm]?js\\|jsx\\)\\'" . js-mode))
 
+(use-package termint
+  :after (js)
+  :defines (js-mode-map js-ts-mode-map termint-node-map)
+
+  :preface
+  (eval-when-compile
+    (require 'termint))
+
+  :config
+  ;; Define a Node.js REPL schema for JavaScript buffers.
+  (termint-define "node" "node"
+                  :bracketed-paste-p t
+                  :source-syntax ".load {{file}}")
+
+  ;; Bind Node.js REPL commands under `C-c m r'.
+  (keymap-set js-mode-map "C-c m r" termint-node-map)
+  (keymap-set js-ts-mode-map "C-c m r" termint-node-map)
+
+  :demand t)
+
 
 
 ;;
@@ -2115,6 +2135,33 @@
 (use-package nix-ts-mode
   :commands (nix-ts-mode))
 
+(use-package termint
+  :after (nix-ts-mode)
+  :defines (nix-ts-mode-map termint-nix-map)
+
+  :preface
+  (eval-when-compile
+    (require 'termint))
+
+  :config
+  ;; Define a Nix REPL schema that loads the enclosing flake root
+  ;; when present and falls back to a bare `nix repl'.
+  (termint-define
+   "nix"
+   (lambda ()
+     (if-let* ((root (locate-dominating-file default-directory
+                                             "flake.nix")))
+         (format "nix repl %s"
+                 (shell-quote-argument (expand-file-name root)))
+       "nix repl"))
+   :bracketed-paste-p t
+   :source-syntax "import {{file}}")
+
+  ;; Bind Nix REPL commands under `C-c m r'.
+  (keymap-set nix-ts-mode-map "C-c m r" termint-nix-map)
+
+  :demand t)
+
 
 
 ;;
@@ -2144,6 +2191,31 @@
   ;; `python-ts-mode', ensuring Tree-sitter support for all matching
   ;; files.
   ("\\.py[iw]?\\'" . python-mode))
+
+(use-package termint
+  :after (python)
+  :defines (python-base-mode-map
+            termint-ipython-map
+            termint-ipython-source-syntax-template)
+  :functions (termint-ipython-cmd-function)
+
+  :preface
+  (eval-when-compile
+    (require 'termint))
+
+  :config
+  ;; Define an IPython REPL schema using the project virtualenv
+  ;; binary when available, falling back to the global `ipython'.
+  (termint-define
+   "ipython"
+   #'termint-ipython-cmd-function
+   :bracketed-paste-p t
+   :source-syntax termint-ipython-source-syntax-template)
+
+  ;; Bind Python REPL commands under `C-c m r'.
+  (keymap-set python-base-mode-map "C-c m r" termint-ipython-map)
+
+  :demand t)
 
 
 
@@ -2230,6 +2302,37 @@
 
 
 ;;
+;; Shell Programs
+;;
+
+(use-package termint
+  :after (sh-script)
+  :defines (bash-ts-mode-map
+            sh-mode-map
+            termint-bash-map
+            termint-bash-source-syntax-template)
+
+  :preface
+  (eval-when-compile
+    (require 'termint))
+
+  :config
+  ;; Define a Bash REPL schema for interactive shell scripting.
+  (termint-define
+   "bash"
+   "bash"
+   :bracketed-paste-p t
+   :source-syntax termint-bash-source-syntax-template)
+
+  ;; Bind Bash REPL commands under `C-c m r'.
+  (keymap-set sh-mode-map "C-c m r" termint-bash-map)
+  (keymap-set bash-ts-mode-map "C-c m r" termint-bash-map)
+
+  :demand t)
+
+
+
+;;
 ;; TOML Programs
 ;;
 
@@ -2285,6 +2388,28 @@
   ;; Associate TypeScript source files with their Tree-sitter modes.
   ("\\.[cm]?ts\\'" . typescript-ts-mode)
   ("\\.tsx\\'" . tsx-ts-mode))
+
+(use-package termint
+  :after (typescript-ts-mode)
+  :defines (termint-tsx-map
+            tsx-ts-mode-map
+            typescript-ts-mode-map)
+
+  :preface
+  (eval-when-compile
+    (require 'termint))
+
+  :config
+  ;; Define a TypeScript REPL schema backed by `tsx'.
+  (termint-define "tsx" "tsx"
+                  :bracketed-paste-p t
+                  :source-syntax ".load {{file}}")
+
+  ;; Bind TypeScript REPL commands under `C-c m r'.
+  (keymap-set typescript-ts-mode-map "C-c m r" termint-tsx-map)
+  (keymap-set tsx-ts-mode-map "C-c m r" termint-tsx-map)
+
+  :demand t)
 
 
 
@@ -3480,6 +3605,22 @@
     ;; Reuse an idle `ghostel' session for the current directory or
     ;; create one.
     ("s" . ghostel-dwim)))
+
+(use-package termint
+  :custom
+  ;; Run `termint' REPL sessions inside `ghostel' terminal buffers.
+  (termint-backend 'ghostel)
+
+  :config
+  ;; Show `termint' REPL buffers in the shared bottom side window.
+  ;; Match by buffer name as well because `termint' displays a new
+  ;; `ghostel' buffer before `ghostel-exec' enables `ghostel-mode'.
+  (add-to-list 'display-buffer-alist
+               '("\\`\\*\\(?:bash\\|ipython\\|nix\\|node\\|tsx\\)\\*"
+                 (display-buffer-in-side-window)
+                 (side . bottom)
+                 (slot . 0)
+                 (window-height . 0.35))))
 
 (use-package with-editor
   :bind

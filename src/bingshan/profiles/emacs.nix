@@ -781,6 +781,7 @@ in
           spacious-padding
           switch-window
           tabspaces
+          termint
           tessera
           tessera-x
           treemacs
