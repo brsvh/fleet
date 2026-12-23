@@ -501,11 +501,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797799355,
-        "narHash": "sha256-aMig6L7y2ibZsOcUXhw7kvq0SR/Bnb4CKfm3tuvFy4U=",
+        "lastModified": 1797992106,
+        "narHash": "sha256-Uh68bLmi95j/s5I+oc5wuVQgdx2X8PqB02j7nKd8FAo=",
         "ref": "main",
-        "rev": "fd33a20cee8ea5ce4dcf1fb6d0522a81a15dcf4f",
-        "revCount": 263,
+        "rev": "ddac29785cba74234a4e2a754f68c4f61d7bb179",
+        "revCount": 264,
         "type": "git",
         "url": "https://github.com/brsvh/infix.git"
       },
