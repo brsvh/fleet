@@ -385,6 +385,7 @@ in
 
   home = {
     packages = with pkgs; [
+      asciidoctor
       black
       chez
       clang-tools
@@ -663,6 +664,7 @@ in
         epkgs: with epkgs; [
           anzu
           apheleia
+          asciidoc-mode
           auctex
           beframe
           benchmark-init

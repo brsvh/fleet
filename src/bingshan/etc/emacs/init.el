@@ -1382,6 +1382,77 @@
 
 
 ;;
+;; AsciiDoc
+;;
+
+(use-package asciidoc-mode
+  :defines (asciidoc-code-lang-modes)
+
+  :config
+  ;; Map AsciiDoc source blocks whose language names do not resolve
+  ;; through `major-mode-remap-alist' to their configured major
+  ;; modes.
+  (dolist (entry '(("lean" . nael-mode)
+                   ("lean4" . nael-mode)
+                   ("rust" . rust-ts-mode)
+                   ("toml" . toml-ts-mode)
+                   ("ts" . typescript-ts-mode)
+                   ("tsx" . tsx-ts-mode)
+                   ("typescript" . typescript-ts-mode)))
+    (setf (alist-get (car entry)
+                     asciidoc-code-lang-modes
+                     nil
+                     nil
+                     #'string=)
+          (cdr entry))))
+
+(use-package flymake
+  :hook
+  ;; Enable `flymake' diagnostics backed by `asciidoctor' in AsciiDoc
+  ;; buffers.
+  (asciidoc-mode-hook . flymake-mode))
+
+(use-package modus-themes
+  :after (asciidoc-mode)
+  :functions (modus-themes-get-color-value)
+
+  :config
+  ;; Derive `asciidoc-mode' admonition backgrounds from the active
+  ;; Modus palette once `asciidoc-mode' is loaded.
+  (dolist (entry
+           '((asciidoc-admonition-note-face . bg-blue-nuanced)
+             (asciidoc-admonition-tip-face . bg-green-nuanced)
+             (asciidoc-admonition-important-face
+              . bg-magenta-nuanced)
+             (asciidoc-admonition-caution-face . bg-yellow-nuanced)
+             (asciidoc-admonition-warning-face . bg-red-nuanced)))
+    (when-let* ((bg (modus-themes-get-color-value (cdr entry))))
+      (set-face-attribute (car entry) nil
+                          :background bg
+                          :extend t)))
+
+  :hook
+  ;; Refresh `asciidoc-mode' admonition backgrounds after Modus theme
+  ;; changes.
+  (modus-themes-after-load-theme-hook
+   .
+   (lambda ()
+     (dolist (entry
+              '((asciidoc-admonition-note-face . bg-blue-nuanced)
+                (asciidoc-admonition-tip-face . bg-green-nuanced)
+                (asciidoc-admonition-important-face
+                 . bg-magenta-nuanced)
+                (asciidoc-admonition-caution-face
+                 . bg-yellow-nuanced)
+                (asciidoc-admonition-warning-face . bg-red-nuanced)))
+       (when-let* ((bg (modus-themes-get-color-value (cdr entry))))
+         (set-face-attribute (car entry) nil
+                             :background bg
+                             :extend t))))))
+
+
+
+;;
 ;; Markdown
 ;;
 
