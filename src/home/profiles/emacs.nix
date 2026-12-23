@@ -30,6 +30,32 @@ let
     path = "${drv}/parser";
   };
 
+  # Build both AsciiDoc tree-sitter grammars required by asciidoc-mode.
+  treeSitterAsciidocSrc = fetchFromGitHub {
+    hash = "sha256-YDY9mmPf0DOox+XpaNn+leLiivYA0+SjelBwdh0M7C8=";
+    owner = "bovinemagnet";
+    repo = "tree-sitter-asciidoc";
+    tag = "v0.12.0";
+  };
+
+  treeSitterAsciidoc =
+    pkgs.tree-sitter.buildGrammar
+      {
+        language = "asciidoc";
+        location = "tree-sitter-asciidoc";
+        src = treeSitterAsciidocSrc;
+        version = "0.12.0";
+      };
+
+  treeSitterAsciidocInline =
+    pkgs.tree-sitter.buildGrammar
+      {
+        language = "asciidoc_inline";
+        location = "tree-sitter-asciidoc_inline";
+        src = treeSitterAsciidocSrc;
+        version = "0.12.0";
+      };
+
   # Use tek's maintained tree-sitter-haskell grammar instead of upstream.
   treeSitterHaskell =
     pkgs.tree-sitter.buildGrammar
@@ -52,6 +78,9 @@ let
       (
         pkgs.tree-sitter-grammars
         // {
+          tree-sitter-asciidoc = treeSitterAsciidoc;
+          tree-sitter-asciidoc_inline =
+            treeSitterAsciidocInline;
           tree-sitter-haskell = treeSitterHaskell;
         }
       )
@@ -69,7 +98,10 @@ let
             baseName = removeSuffix "-grammar" (getName drv);
           in
           [ (mkEntry drv baseName) ]
-          # Fix markdown-inline grammars for markdown-ts-mode.
+          # Expose hyphenated aliases for inline grammars.
+          ++ optional (
+            baseName == "tree-sitter-asciidoc_inline"
+          ) (mkEntry drv "tree-sitter-asciidoc-inline")
           ++ optional (
             baseName == "tree-sitter-markdown_inline"
           ) (mkEntry drv "tree-sitter-markdown-inline")
