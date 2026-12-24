@@ -4001,8 +4001,8 @@
   ( :map recursion-indicator-map
     :package recursion-indicator
     ;; Keep the built-in recursive exit and abort commands unchanged.
-    :unset ("<remap> <abort-recursive-edit>"
-            "<remap> <exit-recursive-edit>"))
+    :remove ("<remap> <abort-recursive-edit>"
+             "<remap> <exit-recursive-edit>"))
 
   :hook
   ;; Display recursive edit depth in the mode line once the UI is
@@ -4123,8 +4123,8 @@
   ( :map menu-bar-tools-menu
     :package menu-bar
     ;; Remove the Games submenu even if the menu bar is enabled later.
-    :unset ("<games>"
-            "<separator-games>")))
+    :remove ("<games>"
+             "<separator-games>")))
 
 
 
