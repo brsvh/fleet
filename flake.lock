@@ -162,11 +162,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797929444,
-        "narHash": "sha256-v2/0v5XcpJgfz6R7Ed8XNW+1pkd5zYkpNeJ1+x/RIPU=",
+        "lastModified": 1798107740,
+        "narHash": "sha256-xGd+A8LATsQG9VdsZOu0DD8Y4JP1BC+5POVIgUzEdZ0=",
         "ref": "main",
-        "rev": "2b36b5aa525819be5d5c52081ab161b941df6b91",
-        "revCount": 181,
+        "rev": "d12045a465a7a4dc7cd78aa82b94af516c996c3b",
+        "revCount": 182,
         "type": "git",
         "url": "https://github.com/brsvh/emacs-bs.git"
       },
@@ -348,6 +348,30 @@
         "ref": "main",
         "type": "git",
         "url": "https://github.com/brsvh/emacs-tessera.git"
+      }
+    },
+    "emacs-use-package-keymap": {
+      "inputs": {
+        "flake-parts": [
+          "flake-parts"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798106085,
+        "narHash": "sha256-Mh3F8LRFZPGCHsMj92ChggEBXdJLRAmZ/CJAT+IQOAM=",
+        "ref": "main",
+        "rev": "bfd897a8f3c747d33aefe2a3e4b2ac558aca905b",
+        "revCount": 6,
+        "type": "git",
+        "url": "https://github.com/brsvh/emacs-use-package-keymap.git"
+      },
+      "original": {
+        "ref": "main",
+        "type": "git",
+        "url": "https://github.com/brsvh/emacs-use-package-keymap.git"
       }
     },
     "flake-compat": {
@@ -754,6 +778,7 @@
         "emacs-overlay": "emacs-overlay",
         "emacs-proofread": "emacs-proofread",
         "emacs-tessera": "emacs-tessera",
+        "emacs-use-package-keymap": "emacs-use-package-keymap",
         "flake-compat": "flake-compat",
         "flake-parts": "flake-parts",
         "flake-utils": "flake-utils",

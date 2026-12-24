@@ -29,6 +29,7 @@ let
     emacs-overlay
     emacs-proofread
     emacs-tessera
+    emacs-use-package-keymap
     gnome-shell-theme-modus
     infix
     llm-agents
@@ -69,6 +70,7 @@ let
     emacs-overlay.overlays.default
     emacs-proofread.overlays.default
     emacs-tessera.overlays.default
+    emacs-use-package-keymap.overlays.default
     gnome-shell-theme-modus.overlays.default
     infix.overlays.default
     infix.overlays.emacs-packages
