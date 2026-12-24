@@ -792,6 +792,7 @@ in
           treemacs-nerd-icons
           treemacs-tab-bar
           unicode-fonts
+          use-package-keymap
           vertico
           vui
           winum

@@ -31,7 +31,9 @@
 
 (eval-when-compile
   (require 'cl-lib)
-  (require 'use-package))
+  (require 'use-package)
+  (require 'use-package-keymap))
+
 
 
 
@@ -60,6 +62,10 @@
         ;; variable names.  This preserves the original hook names
         ;; without modification and avoids implicit renaming.
         use-package-hook-name-suffix nil))
+
+(use-package use-package-keymap
+  :autoload (use-package-keymap--autoload))
+
 
 
 
@@ -175,6 +181,7 @@
                               :tab-line-width 4
                               :tab-width 4)))
 
+
 
 
 ;;
@@ -194,6 +201,7 @@
   :demand t
   :no-require t)
 
+
 
 
 ;;
@@ -205,6 +213,7 @@
   ;; Require explicit confirmation before terminating Emacs.
   (confirm-kill-emacs #'yes-or-no-p))
 
+
 
 
 ;;
@@ -212,7 +221,7 @@
 ;;
 
 (use-package mwim
-  :bind
+  :keymap
   ( :map global-map
     ;; Remap `move-beginning-of-line' globally to
     ;; `mwim-beginning-of-code-or-line'.  The command first moves to
@@ -236,6 +245,7 @@
   ;; Display the current Line number.
   (bs-first-buffer-hook . line-number-mode))
 
+
 
 
 ;;
@@ -245,10 +255,11 @@
 (use-package cape
   :after (minibuffer)
 
-  :bind-keymap
-  ;; Bind `cape' prefix keymap providing all `cape' commands under a
-  ;; mnemonic key.
-  ("M-p" . cape-prefix-map))
+  :keymap
+  ( :map global-map
+    ;; Bind `cape' prefix keymap providing all `cape' commands under a
+    ;; mnemonic key.
+    :autoload-keymap ("M-p" . cape-prefix-map)))
 
 (use-package consult
   :commands (consult-completion-in-region))
@@ -317,7 +328,7 @@
                  (window-parameters . ((no-delete-other-windows . t)
                                        (no-other-window . t)))))
 
-  :bind
+  :keymap
   ( :map global-map
     ;; Quick action at point by press \\`C-.'
     ("C-." . embark-act)
@@ -326,6 +337,7 @@
     ("C-;" . embark-dwim)
 
     :map help-map
+    :package nil
     ;; Use `embark-bindings' to list keys.
     ("B" . embark-bindings)))
 
@@ -405,8 +417,9 @@
 (use-package vertico-directory
   :after (:all rfn-eshadow vertico)
 
-  :bind
+  :keymap
   ( :map vertico-map
+    :package nil
     ;; Enter current candidate when press \\`<return>'.
     ("<return>" . vertico-directory-enter)
 
@@ -438,6 +451,7 @@
                "*Embark Collect Completions*" t)
   (add-to-list 'winner-boring-buffers "*Embark Collect Live*" t))
 
+
 
 
 ;;
@@ -450,6 +464,7 @@
   (read-extended-command-predicate
    #'command-completion-default-include-p))
 
+
 
 
 ;;
@@ -457,7 +472,7 @@
 ;;
 
 (use-package consult-info
-  :bind
+  :keymap
   ( :map global-map
     ;; Query a text and search it in the all info manuals, instead of
     ;; opening the index.
@@ -473,10 +488,9 @@
   :commands (embark-prefix-help-command))
 
 (use-package help-fns
-  :after (help)
-
-  :bind
+  :keymap
   ( :map help-map
+    :package help
     ;; Describe a given keymap when press \\`C-h C-k'.
     ("C-k" . describe-keymap)))
 
@@ -494,6 +508,7 @@
                  (slot . 0)
                  (window-height . 0.35))))
 
+
 
 
 ;;
@@ -506,7 +521,7 @@
   (bs-first-buffer-hook . delete-selection-mode))
 
 (use-package expreg
-  :bind
+  :keymap
   ( :map global-map
     ;; Expand the active region outward by Tree-sitter AST or syntax
     ;; units.
@@ -516,6 +531,7 @@
     ;; expansion steps.
     ("C-M-=" . expreg-contract)))
 
+
 
 
 ;;
@@ -523,7 +539,7 @@
 ;;
 
 (use-package consult
-  :bind
+  :keymap
   ( :map global-map
     ;; Remap the built-in `yank' command globally to
     ;; `consult-yank-from-kill-ring' which provides an interactive UI
@@ -551,6 +567,7 @@
   ;; Sync kill ring to the system clipboard.
   (save-interprogram-paste-before-kill t))
 
+
 
 
 ;;
@@ -565,10 +582,11 @@
   (bookmark-default-file (bs-path bs-data-directory "bookmarks.el")))
 
 (use-package consult
-  :bind
+  :keymap
   ( :map global-map
     ;; Replace default bookmark list command with `consult-bookmark'.
     ([remap bookmark-bmenu-list] . consult-bookmark)))
+
 
 
 
@@ -682,6 +700,7 @@
     ;; highlighting becomes active.
     (add-hook 'whitespace-mode-hook follow-fill-column)))
 
+
 
 
 ;;
@@ -694,8 +713,9 @@
   (bs-first-file-hook . global-anzu-mode))
 
 (use-package consult
-  :bind
+  :keymap
   ( :map goto-map
+    :package nil
     ;; Go to line matches entered string.
     ("l" . consult-line)))
 
@@ -710,6 +730,7 @@
   :demand t
   :no-require t)
 
+
 
 
 ;;
@@ -719,8 +740,9 @@
 (use-package consult-jinx
   :after (bs-ext)
 
-  :bind
+  :keymap
   ( :map ctl-c-map
+    :package nil
     ;; Provide a focused, interactive way to review and fix spelling
     ;; issues on demand, so correction happens deliberately instead of
     ;; interrupting normal writing flow.
@@ -755,6 +777,7 @@
   ;; `ispell'.
   (bs-first-buffer-hook . global-jinx-mode))
 
+
 
 
 ;;
@@ -762,12 +785,12 @@
 ;;
 
 (use-package consult-kmacro
-  :after (kmacro)
-
-  :bind
+  :keymap
   ( :map kmacro-keymap
+    :package kmacro
     ;; Select and run a recorded macro with \\`C-x C-k m'.
     ("m" . consult-kmacro)))
+
 
 
 
@@ -785,13 +808,14 @@
   (bs-first-file-hook . global-auto-revert-mode))
 
 (use-package consult
-  :bind
+  :keymap
   ( :map goto-map
+    :package nil
     ;; Go to matched file.
     ("f" . consult-find)))
 
 (use-package consult
-  :bind
+  :keymap
   ( :map global-map
     ;; Replace `recentf-open' with the better and preview-able
     ;; `consult-recent-file'.
@@ -924,8 +948,9 @@
                  (window-parameters . ((no-delete-other-windows . t)
                                        (no-other-window . t)))))
 
-  :bind
+  :keymap
   ( :map ctl-c-f-map
+    :package nil
     ;; Press \\`C-c f d' to open the specified directory in the
     ;; `treemacs' window.
     ("d" . treemacs-select-directory)
@@ -943,8 +968,9 @@
 (use-package treemacs-bookmarks
   :after (treemacs)
 
-  :bind
+  :keymap
   ( :map ctl-c-f-map
+    :package nil
     ;; Press \\`C-c f b' to find bookmark.
     ("b" . treemacs-bookmark)))
 
@@ -1022,6 +1048,7 @@
 
   :demand t)
 
+
 
 
 ;;
@@ -1029,7 +1056,7 @@
 ;;
 
 (use-package consult
-  :bind
+  :keymap
   ( :map global-map
     ;; Take a peep when switch to other buffer.
     ([remap switch-to-buffer] . consult-buffer)
@@ -1045,7 +1072,7 @@
      consult-buffer-other-frame)))
 
 (use-package ibuffer
-  :bind
+  :keymap
   ( :map global-map
     ;; Use `ibuffer' when list buffers.
     ([remap list-buffers] . ibuffer)))
@@ -1092,6 +1119,7 @@
   ;;  bar/mumble/name quux/mumble/name
   (uniquify-buffer-name-style 'forward))
 
+
 
 
 ;;
@@ -1106,7 +1134,7 @@
 (use-package switch-window
   :after (bs-hooks)
 
-  :bind
+  :keymap
   ( :map global-map
     ;; When there are more than two windows, select the window to
     ;; switch to by number.
@@ -1151,6 +1179,7 @@
   ;; interactive work.
   (bs-first-ui-hook . winum-mode))
 
+
 
 
 ;;
@@ -1180,7 +1209,7 @@
   ;; workspace or project instead of the entire global buffer set.
   (consult-buffer-list-function #'consult--frame-buffer-list)
 
-  :bind
+  :keymap
   ( :map global-map
     ;; Press \\`C-x t b' to switch to buffer in another tab.
     ([remap switch-to-buffer-other-tab] . consult-buffer-other-tab)))
@@ -1229,6 +1258,7 @@
   :hook
   ;; Receive mouse clicks and wheel events in terminal frames.
   (after-init-hook . xterm-mouse-mode))
+
 
 
 
@@ -1283,6 +1313,7 @@
   :demand t
   :no-require t)
 
+
 
 
 ;;
@@ -1293,6 +1324,7 @@
   :hook
   ;; Guess major mode when saving the buffer.
   (after-save-hook . bs/guess-file-major-mode))
+
 
 
 
@@ -1317,6 +1349,7 @@
 
   :demand t
   :no-require t)
+
 
 
 
@@ -1378,6 +1411,7 @@
   ;; buffers.
   (text-mode-hook . (lambda ()
                       (setq-local fill-column 80))))
+
 
 
 
@@ -1450,6 +1484,7 @@
                              :background bg
                              :extend t))))))
 
+
 
 
 ;;
@@ -1457,20 +1492,14 @@
 ;;
 
 (use-package bs-edit-indirect
-  :after (markdown-mode)
-  :defines (markdown-mode-map)
-
-  :bind
+  :keymap
   ( :map markdown-mode-map
+    :package markdown-mode
     ;; Edit the fenced code block at point in a separate buffer.
-    ("C-c '" . bs-edit-indirect-markdown-code-block)))
+    ("C-c '" . bs-edit-indirect-markdown-code-block)
 
-(use-package bs-edit-indirect
-  :after (markdown-ts-mode)
-  :defines (markdown-ts-mode-map)
-
-  :bind
-  ( :map markdown-ts-mode-map
+    :map markdown-ts-mode-map
+    :package markdown-ts-mode
     ;; Edit the fenced code block at point in a separate buffer.
     ("C-c '" . bs-edit-indirect-markdown-code-block)))
 
@@ -1498,6 +1527,7 @@
   ;; `markdown-ts-mode' buffers.
   (markdown-ts-mode-hook . (lambda ()
                              (setq-local fill-column 80))))
+
 
 
 
@@ -1546,6 +1576,7 @@
   ;; buffers.  Hard wrapping is inherited from `text-mode-hook'.
   (org-mode-hook . (lambda ()
                      (setq-local fill-column 80))))
+
 
 
 
@@ -1597,7 +1628,7 @@
   (eglot-managed-mode-hook . consult-eglot-embark-mode))
 
 (use-package consult-imenu
-  :bind
+  :keymap
   ( :map global-map
     ;; Replace `imenu' with `consult-imenu' to provide better go to
     ;; experience.
@@ -1807,8 +1838,9 @@
      (setq-local comment-auto-fill-only-comments t))))
 
 (use-package puni
-  :bind
+  :keymap
   ( :map puni-mode-map
+    :package puni
     ;; Pull the following sexp into the current delimiter pair
     ;; (ParEdit-style forward slurp).
     ("C-)" . puni-slurp-forward)
@@ -1888,6 +1920,7 @@
   ;; as part of normal editing rather than discovered later.
   (prog-mode-hook . whitespace-mode))
 
+
 
 
 ;;
@@ -1919,6 +1952,7 @@
   ;; would normally activate them.
   (add-to-list 'major-mode-remap-alist '(c-mode . c-ts-mode) t)
   (add-to-list 'major-mode-remap-alist '(c++-mode . c++-ts-mode) t))
+
 
 
 
@@ -1975,6 +2009,7 @@
   (sly-mrepl-history-file-name
    (bs-path* bs-state-directory "sly/mrepl-history.el")))
 
+
 
 
 ;;
@@ -1992,8 +2027,9 @@
                   display-buffer-below-selected)
                  (window-height . 0.35)))
 
-  :bind
+  :keymap
   ( :map ctl-x-map
+    :package nil
     ;; Press \\`C-x M-e' to expand macro-expression.
     ("M-e" . pp-macroexpand-last-sexp)))
 
@@ -2009,6 +2045,7 @@
   ((emacs-lisp-mode-hook lisp-interaction-mode-hook)
    .
    quiver-elisp-setup))
+
 
 
 
@@ -2045,6 +2082,7 @@
   ;; Recognize Cabal and Stack workspace roots outside VC repos.
   (dolist (marker '("cabal.project" "stack.yaml"))
     (add-to-list 'project-vc-extra-root-markers marker t)))
+
 
 
 
@@ -2111,6 +2149,7 @@
 
   :demand t)
 
+
 
 
 ;;
@@ -2148,6 +2187,7 @@
 (use-package json-ts-mode
   :commands (json-ts-mode))
 
+
 
 
 ;;
@@ -2182,6 +2222,7 @@
   (dolist (marker '("lean-toolchain" "lakefile.toml" "lakefile.lean"))
     (add-to-list 'project-vc-extra-root-markers marker t)))
 
+
 
 
 ;;
@@ -2189,20 +2230,14 @@
 ;;
 
 (use-package bs-edit-indirect
-  :after (nix-mode)
-  :defines (nix-mode-map)
-
-  :bind
+  :keymap
   ( :map nix-mode-map
+    :package nix-mode
     ;; Edit the literal string at point in a separate buffer.
-    ("C-c '" . bs-edit-indirect-nix-literal-string)))
+    ("C-c '" . bs-edit-indirect-nix-literal-string)
 
-(use-package bs-edit-indirect
-  :after (nix-ts-mode)
-  :defines (nix-ts-mode-map)
-
-  :bind
-  ( :map nix-ts-mode-map
+    :map nix-ts-mode-map
+    :package nix-ts-mode
     ;; Edit the literal string at point in a separate buffer.
     ("C-c '" . bs-edit-indirect-nix-literal-string)))
 
@@ -2266,6 +2301,7 @@
                  (window-height . 0.35)))
 
   :demand t)
+
 
 
 
@@ -2333,6 +2369,7 @@
 
   :demand t)
 
+
 
 
 ;;
@@ -2363,6 +2400,7 @@
   :mode
   ;; Associate Rust source files with `rust-ts-mode'.
   ("\\.rs\\'" . rust-ts-mode))
+
 
 
 
@@ -2431,6 +2469,7 @@
   ;; Associate R6RS Scheme program files with `scheme-mode'.
   ("\\.sps\\'" . scheme-mode))
 
+
 
 
 ;;
@@ -2470,6 +2509,7 @@
 
   :demand t)
 
+
 
 
 ;;
@@ -2497,6 +2537,7 @@
   :mode
   ;; Associate TOML configuration files with `toml-ts-mode'.
   ("\\.toml\\'" . toml-ts-mode))
+
 
 
 
@@ -2565,6 +2606,7 @@
   ("\\.[cm]?ts\\'" . typescript-ts-mode)
   ("\\.tsx\\'" . tsx-ts-mode))
 
+
 
 
 ;;
@@ -2572,8 +2614,9 @@
 ;;
 
 (use-package consult
-  :bind
+  :keymap
   ( :map goto-map
+    :package nil
     ;; Go to matched grep search result.
     ("g" . consult-grep)
 
@@ -2581,10 +2624,9 @@
     ("r" . consult-ripgrep)))
 
 (use-package consult-flymake
-  :after (flymake)
-
-  :bind
+  :keymap
   ( :map flymake-mode-map
+    :package flymake
     ;; Show `flymake' diagnostics when pressing \\`C-c !'.
     ("C-c !" . consult-flymake)))
 
@@ -2621,6 +2663,7 @@
   :demand t
   :no-require t)
 
+
 
 
 ;;
@@ -2630,10 +2673,11 @@
 (use-package bs-project
   :after (tabspaces)
 
-  :bind
-  ;; Allow to switch to a new project tab when find file in the new
-  ;; project.
-  ([remap project-find-file] . bs-project-find-file))
+  :keymap
+  ( :map global-map
+    ;; Allow to switch to a new project tab when find file in the new
+    ;; project.
+    ([remap project-find-file] . bs-project-find-file)))
 
 (use-package citre
   :commands (citre-auto-enable-citre-mode)
@@ -2645,8 +2689,9 @@
   ;; Let auto enabling `citre-mode' behavior work for certain modes.
   (citre-auto-enable-citre-mode-modes '(prog-mode))
 
-  :bind
+  :keymap
   ( :map ctl-c-c-map
+    :package nil
     ;; Jump to the definition at point using the tags database when
     ;; press \\`C-c c j'.
     ("j" . citre-jump)
@@ -2670,8 +2715,9 @@
   ;; editing them further.
   (citre-edit-ctags-options-manually nil)
 
-  :bind
+  :keymap
   ( :map ctl-c-c-map
+    :package nil
     ;; Update the tags file associated with the current buffer or
     ;; project context when press \\`C-c c u'.
     ("u" . citre-update-this-tags-file)))
@@ -2679,8 +2725,9 @@
 (use-package citre-ui-jump
   :after (citre)
 
-  :bind
+  :keymap
   ( :map ctl-c-c-map
+    :package nil
     ;; Jump back to the previous location in the `citre' jump stack
     ;; when press \\`C-c c J'.
     ("J" . citre-jump-back)))
@@ -2688,8 +2735,9 @@
 (use-package consult-project-extra
   :after (consult project)
 
-  :bind
+  :keymap
   ( :map ctl-c-p-map
+    :package nil
     ;; Find a file in the current project via `consult-project-extra'.
     ("f" . consult-project-extra-find)))
 
@@ -2730,12 +2778,13 @@
 (use-package ghostel-dwim
   :after (project)
 
-  :bind
+  :keymap
   ( :map global-map
     ;; Use `ghostel' to create shell based on project root.
     ([remap project-shell] . ghostel-dwim-project)
 
     :map ctl-c-p-map
+    :package nil
     ;; Switch to a `ghostel' buffer associated with the current
     ;; project.
     ("C-s" . ghostel-dwim-project-switch)
@@ -2786,8 +2835,9 @@
                  (side . bottom)
                  (slot . 0)))
 
-  :bind
+  :keymap
   ( :map ctl-c-v-map
+    :package nil
     ;; Press \\`C-c v g' to display `magit'.
     ("g" . magit)))
 
@@ -2840,7 +2890,7 @@
   ;; fragmenting navigation between competing buffer lists.
   (tabspaces-use-filtered-buffers-as-default nil)
 
-  :bind
+  :keymap
   ( :map global-map
     ;; Use `tabspaces' to open or switch project by default.
     ([remap project-switch-project]
@@ -2848,6 +2898,7 @@
      tabspaces-open-or-create-project-and-workspace)
 
     :map ctl-c-t-map
+    :package nil
     ;; Press \\`C-c t C' to clear all buffers in the current
     ;; workspace, keeping the tab structure while resetting its
     ;; working state.
@@ -2938,6 +2989,7 @@
   ;; being overlooked among substantive code changes.
   (magit-diff-mode-hook . whitespace-mode))
 
+
 
 
 ;;
@@ -2953,6 +3005,7 @@
 
   ;; Save changed abbreviations without prompting when Emacs exits.
   (save-abbrevs 'silently))
+
 
 
 
@@ -3023,6 +3076,7 @@
   ;; roles without reading full filenames.
   (dired-mode-hook . nerd-icons-dired-mode))
 
+
 
 
 ;;
@@ -3044,8 +3098,9 @@
   :after (org)
   :commands (calfw-org-open-calendar)
 
-  :bind
+  :keymap
   ( :map ctl-c-a-map
+    :package nil
     ;; Open a calendar view backed by the same `org' files used by the
     ;; agenda.  Press \\`v w' or \\`v m' there to switch between week
     ;; and month views.
@@ -3094,6 +3149,7 @@
   ;; Keep remote synchronization independent from event capture.
   (khalel-run-vdirsyncer-after-capture nil))
 
+
 
 
 ;;
@@ -3128,6 +3184,7 @@
    (lambda ()
      (when (message-mail-p)
        (mml-secure-message-sign-pgpmime)))))
+
 
 
 
@@ -3172,6 +3229,7 @@
               "[应應]答\\|[响響][应應]\\)")
      "不在[办辦]公室")))
 
+
 
 
 ;;
@@ -3193,8 +3251,9 @@
   ;; Mark articles selected for later batch processing with a hash.
   (gnus-process-mark ?#)
 
-  :bind
+  :keymap
   ( :map ctl-c-a-map
+    :package nil
     ;; Start `gnus' explicitly; loading this init file performs no
     ;; NNTP connection, active-file scan, or `gnus' state
     ;; initialization.
@@ -3310,8 +3369,6 @@
 
 (use-package gnus-sum
   :after (gnus)
-  :defines (gnus-summary-mode-map)
-  :functions (gnus-summary-select-article-buffer)
 
   :custom
   ;; Match the full timestamp used by `mu4e' for every article age.
@@ -3458,13 +3515,13 @@
   ;; Draw final children with a terminating box line.
   (gnus-sum-thread-tree-single-leaf "└─ ")
 
-  :config
-  ;; Display the current article and move focus into its window,
-  ;; instead of scrolling it remotely from the Summary buffer.
-  (keymap-set gnus-summary-mode-map
-              "RET" #'gnus-summary-select-article-buffer)
-  (keymap-set gnus-summary-mode-map
-              "<return>" #'gnus-summary-select-article-buffer)
+  :keymap
+  ( :map gnus-summary-mode-map
+    :package gnus-sum
+    ;; Display the current article and move focus into its window,
+    ;; instead of scrolling it remotely from the Summary buffer.
+    ("RET" . gnus-summary-select-article-buffer)
+    ("<return>" . gnus-summary-select-article-buffer))
 
   :hook
   ;; Use a concise mode-line name for `gnus-sum' buffers.
@@ -3473,7 +3530,6 @@
 
 (use-package gnus-topic
   :after (gnus)
-  :defines (gnus-topic-mode-map)
 
   :custom
   ;; Hide configured topics that contain no visible groups.
@@ -3482,8 +3538,9 @@
   ;; Indent each topic hierarchy level by two columns.
   (gnus-topic-indent-level 2)
 
-  :bind
+  :keymap
   ( :map gnus-topic-mode-map
+    :package gnus-topic
     ;; Indent or unindent the current topic in the hierarchy.
     ("T >" . gnus-topic-indent)
     ("T <" . gnus-topic-unindent)
@@ -3541,13 +3598,12 @@
            (timer--time timer)))))))
 
 (use-package window
-  :after (gnus-art)
-  :defines (gnus-article-mode-map)
-
-  :bind
+  :keymap
   ( :map gnus-article-mode-map
+    :package gnus-art
     ;; Delete the Article window without exiting its Summary group.
     ("q" . delete-window)))
+
 
 
 
@@ -3559,6 +3615,7 @@
   :custom
   ;; Trust content beneath the user's home directory.
   (trusted-content '("~/")))
+
 
 
 
@@ -3574,6 +3631,7 @@
   ;; instead of placing them under `user-emacs-directory'.
   (nsm-settings-file
    (bs-path bs-state-directory "network-security.eld")))
+
 
 
 
@@ -3704,6 +3762,7 @@
              (pdf-view-dark-minor-mode argument)
              (pdf-view-midnight-minor-mode argument))))))))
 
+
 
 
 ;;
@@ -3770,8 +3829,9 @@
        (setenv "EMACS_SERVER_FILE" server-file)))))
 
 (use-package ghostel-dwim
-  :bind
+  :keymap
   ( :map ctl-c-a-map
+    :package nil
     ;; Switch to a `ghostel' buffer associated with the current
     ;; directory.
     ("C-s" . ghostel-dwim-switch)
@@ -3786,7 +3846,7 @@
   (termint-backend 'ghostel))
 
 (use-package with-editor
-  :bind
+  :keymap
   ( :map global-map
     ;; Remap shell command entry points to `with-editor' variants.
     ([remap async-shell-command] . with-editor-async-shell-command)
@@ -3807,6 +3867,7 @@
   ;; Export $EDITOR/$VISUAL for `term-mode' sessions.
   (term-mode-hook . with-editor-export-editor))
 
+
 
 
 ;;
@@ -3821,6 +3882,7 @@
   ;; for subsequent emacsclient connections.
   (bs-after-startup-early-hook . bs/server-start))
 
+
 
 
 ;;
@@ -3828,10 +3890,12 @@
 ;;
 
 (use-package bs-htmlize
-  :bind
+  :keymap
   ( :map ctl-c-f-map
+    :package nil
     ;; Print the active region or buffer to a paginated PDF.
     ("p" . bs-htmlize-print-pdf)))
+
 
 
 
@@ -3840,16 +3904,15 @@
 ;;
 
 (use-package bs-sort
-  :after (embark)
-  :defines (embark-sort-map)
-
-  :bind
+  :keymap
   ( :map embark-sort-map
+    :package embark
     ;; Open the sort-options menu to configure per-operation sorting.
     ("o" . bs-sort-menu)
 
     ;; Sort lines in natural (version-aware) order.
     ("v" . bs-sort-lines-natural)))
+
 
 
 
@@ -3869,6 +3932,7 @@
 (use-package picture
   :commands (picture-mode))
 
+
 
 
 ;;
@@ -3876,11 +3940,13 @@
 ;;
 
 (use-package hexl
-  :bind
+  :keymap
   ( :map ctl-c-f-map
+    :package nil
     ;; Visit a file without character-code conversion and edit its raw
     ;; bytes in hexadecimal form.
     ("h" . hexl-find-file)))
+
 
 
 
@@ -3914,6 +3980,7 @@
   ;; positions.
   :demand t)
 
+
 
 
 ;;
@@ -3930,17 +3997,18 @@
   :demand t)
 
 (use-package recursion-indicator
-  :config
-  ;; Keep the built-in recursive exit and abort commands unchanged.
-  (keymap-unset recursion-indicator-map
-                "<remap> <abort-recursive-edit>")
-  (keymap-unset recursion-indicator-map
-                "<remap> <exit-recursive-edit>")
+  :keymap
+  ( :map recursion-indicator-map
+    :package recursion-indicator
+    ;; Keep the built-in recursive exit and abort commands unchanged.
+    :unset ("<remap> <abort-recursive-edit>"
+            "<remap> <exit-recursive-edit>"))
 
   :hook
   ;; Display recursive edit depth in the mode line once the UI is
   ;; ready.
   (bs-first-ui-hook . recursion-indicator-mode))
+
 
 
 
@@ -3975,6 +4043,7 @@
   :custom
   ;; Keep URL response caches under our cache directory.
   (url-cache-directory (bs-path bs-cache-directory "url/")))
+
 
 
 
@@ -4050,10 +4119,13 @@
   :no-require t)
 
 (use-package menu-bar
-  :config
-  ;; Remove the Games submenu even if the menu bar is enabled later.
-  (keymap-unset menu-bar-tools-menu "<games>" t)
-  (keymap-unset menu-bar-tools-menu "<separator-games>" t))
+  :keymap
+  ( :map menu-bar-tools-menu
+    :package menu-bar
+    ;; Remove the Games submenu even if the menu bar is enabled later.
+    :unset ("<games>"
+            "<separator-games>")))
+
 
 
 
@@ -4074,6 +4146,7 @@
   (package-archive-priorities '(("gnu" . 30)
                                 ("nongnu" . 20)
                                 ("melpa" . 10))))
+
 
 
 
@@ -4246,11 +4319,13 @@
                   display-buffer-below-selected)
                  (window-height . 0.35))))
 
+
 
 
 ;;
 ;; Quitting and Aborting (info "(emacs) Quitting")
 ;;
+
 
 
 
@@ -4305,6 +4380,7 @@
 
 (use-package magit-extras
   :commands (magit-generate-changelog))
+
 
 
 
@@ -4385,6 +4461,7 @@
    .
    TeX-revert-document-buffer))
 
+
 
 
 ;;
@@ -4400,6 +4477,7 @@
         (regexp-quote
          (format "%s <%s>" user-full-name user-mail-address))))
 
+
 
 
 ;;
@@ -4413,16 +4491,18 @@
   ;; Generate uniform BibTeX keys when importing new records.
   (biblio-bibtex-use-autokey t)
 
-  :bind
+  :keymap
   ( :map ctl-c-r-map
+    :package nil
     ;; Search bibliographic databases (CrossRef, arXiv, DBLP, etc.).
     ("l" . biblio-lookup)))
 
 (use-package biblio-doi
   :after (bs-ext)
 
-  :bind
+  :keymap
   ( :map ctl-c-r-map
+    :package nil
     ;; Fetch and insert a BibTeX entry directly from its DOI.
     ("d" . biblio-doi-insert-bibtex)))
 
@@ -4433,11 +4513,19 @@
   ;; Save PDFs downloaded via `biblio' into the synced papers folder.
   (biblio-download-directory (bs-path* "~/doc/papers/")))
 
+
 
 
 ;;
 ;; Citar
 ;;
+
+(use-package bs-denote
+  :keymap
+  ( :map ctl-c-n-map
+    :package nil
+    ;; Associate an existing note with a bibliography entry.
+    ("k" . bs-denote-add-reference)))
 
 (use-package citar
   :after (bs-lib)
@@ -4452,12 +4540,14 @@
   (citar-library-paths (list (bs-path* "~/doc/papers/")
                              (bs-path* "~/doc/books/")))
 
-  :bind
+  :keymap
   ( :map ctl-c-n-map
+    :package nil
     ;; Open or create a Denote note for a bibliography entry.
     ("N" . citar-open-notes)
 
     :map ctl-c-r-map
+    :package nil
     ;; Insert a citation using the current document's syntax.
     ("c" . citar-insert-citation)
 
@@ -4484,17 +4574,6 @@
 
   :demand t)
 
-(use-package citar-denote
-  :functions (citar-denote-add-reference)
-
-  :bind
-  ( :map ctl-c-n-map
-    ;; Associate an existing note with a bibliography entry.
-    ("k" . (lambda ()
-             (interactive)
-             (require 'citar)
-             (call-interactively #'citar-denote-add-reference)))))
-
 (use-package citar-embark
   :after (citar embark)
   :commands (citar-embark-mode)
@@ -4504,6 +4583,7 @@
   (citar-embark-mode +1)
 
   :demand t)
+
 
 
 
@@ -4625,6 +4705,7 @@
            bs-contacts-ignored-display-name-regexp
            "\\|\\`gitlab\\'"))))
 
+
 
 
 ;;
@@ -4662,15 +4743,27 @@
              debbugs-org-search
              debbugs-org-tagged))
 
+
 
 
 ;;
 ;; Denote (info "(denote) Top")
 ;;
 
-(use-package consult-denote
-  :bind
+(use-package bs-denote
+  :keymap
   ( :map ctl-c-n-map
+    :package nil
+    ;; Create an Org book note; `org-noter' associates its document.
+    ("B" . bs-denote-book)
+
+    ;; Create an Org paper note; `org-noter' associates its document.
+    ("P" . bs-denote-paper)))
+
+(use-package consult-denote
+  :keymap
+  ( :map ctl-c-n-map
+    :package nil
     ;; Search and select `denote' notes using `consult', providing
     ;; narrowing, preview, and live filtering over note filenames.
     ("f" . consult-denote-find)
@@ -4691,9 +4784,7 @@
   :after (bs-lib)
   :commands (denote-rename-buffer-mode)
   :functions (denote-retrieve-front-matter-title-value
-              denote-title-prompt
-              org-set-regexps-and-options
-              outline-next-heading)
+              org-set-regexps-and-options)
 
   :custom
   ;; Use the `org' date reader when prompting for dates, enabling
@@ -4783,29 +4874,12 @@
   ;; with `denote' file names.
   (denote-rename-buffer-mode +1)
 
-  :bind
+  :keymap
   ( :map ctl-c-n-map
-    ;; Create an Org book note; `org-noter' associates its document.
-    ("B" . (lambda ()
-             (interactive)
-             (require 'denote)
-             (denote (denote-title-prompt)
-                     '("book") 'org nil nil 'book)
-             (goto-char (point-min))
-             (outline-next-heading)))
-
+    :package nil
     ;; Insert links to existing `denote' notes, with interactive
     ;; selection and completion.
     ("L" . denote-add-links)
-
-    ;; Create an Org paper note; `org-noter' associates its document.
-    ("P" . (lambda ()
-             (interactive)
-             (require 'denote)
-             (denote (denote-title-prompt)
-                     '("paper") 'org nil nil 'paper)
-             (goto-char (point-min))
-             (outline-next-heading)))
 
     ;; Rename the current note using its front matter as the source of
     ;; truth for title and keywords.
@@ -4834,10 +4908,9 @@
     ("r" . denote-rename-file)))
 
 (use-package denote
-  :after (dired)
-
-  :bind
+  :keymap
   ( :map dired-mode-map
+    :package dired
     ;; Rename marked `denote' files using their front matter.
     ("C-c C-d C-R"
      .
@@ -4869,11 +4942,13 @@
   ;; and retrieved independently of ordinary `denote' notes.
   (denote-journal-keyword "journal")
 
-  :bind
+  :keymap
   ( :map ctl-c-n-map
+    :package nil
     ;; Visit today's journal entry or create it when absent; a prefix
     ;; argument selects another date.
     ("j" . denote-journal-new-or-existing-entry)))
+
 
 
 
@@ -4919,6 +4994,7 @@
   ;; directly in the mini-buffer.
   (epg-pinentry-mode 'loopback))
 
+
 
 
 ;;
@@ -4929,7 +5005,6 @@
   :commands (gptel
              gptel-send)
   :defines (gptel-display-buffer-action
-            gptel-mode-map
             markdown-ts-mode-hook)
   :functions (gptel--handle-wait@display-read-only-response
               gptel-fsm-info
@@ -5065,8 +5140,9 @@
     "source language. Preserve meaning, tone, structure, "
     "formatting, and code exactly unless asked otherwise."))
 
-  :bind
+  :keymap
   ( :map ctl-c-x-map
+    :package nil
     ;; Create or switch to a dedicated `gptel' chat.
     ("g" . gptel)
 
@@ -5074,6 +5150,7 @@
     ("RET" . gptel-send)
 
     :map gptel-mode-map
+    :package gptel
     ;; Submit prompts; a prefix argument opens the `gptel' menu.
     ("C-c C-c" . gptel-send)
 
@@ -5107,22 +5184,11 @@
   ;; added recursively to the request context.
   (gptel-context-restrict-to-project-files t)
 
-  :bind
+  :keymap
   ( :map ctl-c-x-map
+    :package nil
     ;; Add or remove the active region or buffer from `gptel' context.
     ("a" . gptel-add)))
-
-(use-package gptel-openai-oauth
-  :after (bs-lib gptel)
-  :defines (gptel--openai-oauth-token-file)
-
-  :config
-  ;; Keep the refresh token encrypted with other persistent Emacs
-  ;; state instead of placing it below `user-emacs-directory'.
-  (setq gptel--openai-oauth-token-file
-        (bs-path bs-state-directory "gptel/openai-oauth-token.gpg"))
-
-  :demand t)
 
 (use-package gptel-org
   :custom
@@ -5131,16 +5197,7 @@
   (gptel-org-branching-context nil))
 
 (use-package gptel-request
-  :after (gptel-openai-oauth)
-  :functions (gptel-make-openai-oauth)
-
   :custom
-  ;; Use ChatGPT subscription authentication with a balanced Codex
-  ;; model as the initial selection.  Both remain adjustable at run
-  ;; time through `gptel-menu'.
-  (gptel-backend (gptel-make-openai-oauth "Codex"))
-  (gptel-model 'gpt-5.6-terra)
-
   ;; Mark reasoning in the chat while excluding it from subsequent
   ;; conversation turns.
   (gptel-include-reasoning 'ignore)
@@ -5151,9 +5208,7 @@
 
   ;; Follow supported `org' links so chats can send linked text,
   ;; images, and other media to capable models.
-  (gptel-track-media t)
-
-  :demand t)
+  (gptel-track-media t))
 
 (use-package gptel-rewrite
   :commands (gptel-rewrite)
@@ -5162,8 +5217,9 @@
   ;; Replace the selected region as soon as a rewrite succeeds.
   (gptel-rewrite-default-action 'accept)
 
-  :bind
+  :keymap
   ( :map ctl-c-x-map
+    :package nil
     ;; Rewrite the active region with `gptel'.
     ("e" . gptel-rewrite)))
 
@@ -5197,14 +5253,13 @@
   (bs-after-startup-late-hook . mcp-server-start-unix))
 
 (use-package org
-  :after (gptel)
-  :defines (gptel-mode-map)
-
-  :bind
+  :keymap
   ( :map gptel-mode-map
+    :package gptel
     ;; Retain access to `org-ctrl-c-ctrl-c' after taking over its
     ;; usual binding for prompt submission.
     ("C-c C-M-c" . org-ctrl-c-ctrl-c)))
+
 
 
 
@@ -5245,8 +5300,9 @@
   ;; default.
   (consult-mu-action #'consult-mu--view-action)
 
-  :bind
+  :keymap
   ( :map goto-map
+    :package nil
     ;; Put mail search under the standard `goto-map' prefix.
     ("m" . consult-mu)))
 
@@ -5262,8 +5318,9 @@
   (mu4e-compose-mode-hook . corfu-mode))
 
 (use-package mu4e
-  :bind
+  :keymap
   ( :map ctl-c-a-map
+    :package nil
     ;; Open the `mu4e' mail interface from the custom application map.
     ("m" . mu4e)))
 
@@ -5419,8 +5476,9 @@
   (mu4e-search-full t))
 
 (use-package mu4e-thread
-  :bind
+  :keymap
   ( :map mu4e-thread-mode-map
+    :package mu4e-thread
     ;; Leave \\`C-<tab>' available outside `mu4e-thread' by removing
     ;; this mode-specific binding.
     ("C-<tab>" . nil)))
@@ -5481,6 +5539,7 @@
   ;; Configure existing and future buffers after the native view
   ;; loads.
   (tessera-mu4e-mode +1))
+
 
 
 
@@ -5953,10 +6012,9 @@
   (setq org-gtd-update-ack "4.0.0"))
 
 (use-package org-gtd-agenda-transient
-  :after (org-agenda)
-
-  :bind
+  :keymap
   ( :map org-agenda-mode-map
+    :package org-agenda
     ;; Open the `org-gtd' action menu for the agenda item at point,
     ;; including state, time, clocking, and clarification operations.
     ("C-c ." . org-gtd-agenda-transient)))
@@ -5980,8 +6038,9 @@
   :after (bs-ext)
   :defines (org-gtd-capture-templates)
 
-  :bind
+  :keymap
   ( :map ctl-c-a-map
+    :package nil
     ;; Open the unified capture menu for GTD inbox items and calendar
     ;; events.
     ("c" . org-gtd-capture))
@@ -6003,8 +6062,9 @@
 (use-package org-gtd-command-center
   :after (bs-ext)
 
-  :bind
+  :keymap
   ( :map ctl-c-a-map
+    :package nil
     ;; Open the central `org-gtd' menu for capture, engagement, system
     ;; review, reflection, and archival commands.
     ("g" . org-gtd-command-center)))
@@ -6075,8 +6135,9 @@
                      :anything t
                      :order 3)))))))))))
 
-  :bind
+  :keymap
   ( :map ctl-c-a-map
+    :package nil
     ;; Open the `org-gtd' agenda view focused on actionable work and
     ;; other GTD-specific reviews.
     ("a" . org-gtd-engage)))
@@ -6106,11 +6167,11 @@
   (org-gtd-next-action--maybe-convert-to-delegated))
 
 (use-package org-gtd-organize
-  :after (org-gtd-clarify)
   :functions (org-gtd-organize-type-member-p)
 
-  :bind
+  :keymap
   ( :map org-gtd-clarify-mode-map
+    :package org-gtd-clarify
     ;; Finish clarifying the current inbox item by opening the
     ;; organizer that assigns its GTD type and files it accordingly.
     ("C-c C-c" . org-gtd-organize)))
@@ -6133,8 +6194,9 @@
 (use-package org-gtd-process
   :after (bs-ext)
 
-  :bind
+  :keymap
   ( :map ctl-c-a-map
+    :package nil
     ;; Process inbox items sequentially through the `org-gtd' clarify
     ;; workflow until the configured inbox files are exhausted.
     ("i" . org-gtd-process-inbox)))
@@ -6228,8 +6290,9 @@
 (use-package org-noter
   :after (bs-ext)
 
-  :bind
+  :keymap
   ( :map ctl-c-n-map
+    :package nil
     ;; Start a reading session from a document or an Org heading.
     ("o" . org-noter))
 
@@ -6260,12 +6323,9 @@
   ;; Use the configured readers, including the terminal PDF fallback.
   (org-noter-supported-modes '(doc-view-mode nov-mode pdf-view-mode))
 
-  :bind
-  ( :map org-noter-doc-mode-map
-    ;; Import the document outline as Org headings, matching \\`M-T'.
-    ("M-S" . org-noter-create-skeleton)
-
-    :map org-noter-notes-mode-map
+  :keymap
+  ( :map (org-noter-doc-mode-map org-noter-notes-mode-map)
+    :package org-noter-core
     ;; Import the document outline as Org headings, matching \\`M-T'.
     ("M-S" . org-noter-create-skeleton)))
 
@@ -6289,8 +6349,9 @@
                                       :inherit nil))
                :title name)))))
 
-  :bind
+  :keymap
   ( :map ctl-c-n-map
+    :package nil
     ;; Select a reading list and refresh it with \\`g'.
     ("v" . org-ql-view)))
 
@@ -6333,6 +6394,7 @@
 
   :demand t)
 
+
 
 
 ;;
@@ -6360,6 +6422,7 @@
   (transient-values-file  (bs-path bs-state-directory
                                    "transient"
                                    "values.el")))
+
 
 
 
@@ -6392,6 +6455,7 @@
   (setq tramp-persistency-file-name
         (bs-path* bs-state-directory "tramp/connections.el")))
 
+
 
 
 ;;
@@ -6406,8 +6470,9 @@
   ;; undifferentiated search immediately.
   (elfeed-entry-point #'elfeed-tree)
 
-  :bind
+  :keymap
   ( :map ctl-c-a-map
+    :package nil
     ;; Open the Elfeed tag and feed hierarchy from the custom
     ;; application map.
     ("f" . elfeed)))
@@ -6504,11 +6569,10 @@
 
 (use-package elfeed-webkit
   :if (featurep 'xwidget-internal)
-  :after (elfeed-show)
-  :defines (elfeed-show-mode-map)
 
-  :bind
+  :keymap
   ( :map elfeed-show-mode-map
+    :package elfeed-show
     ;; Switch the session's article renderer between WebKit and `shr'.
     ("%" . elfeed-webkit-toggle)))
 
