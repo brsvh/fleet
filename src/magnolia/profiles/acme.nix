@@ -8,7 +8,7 @@ let
 in
 {
   imports = [
-    system.profiles.acme-cloudflare
+    system.profiles.acme
   ];
 
   security = {
@@ -19,6 +19,14 @@ in
             CF_DNS_API_TOKEN_FILE =
               config.sops.secrets.acme-cloudflare-api-token.path;
           };
+
+          dnsProvider = "cloudflare";
+          # Validate public DNS instead of a Tailnet's split DNS zone.
+          dnsResolver = "1.1.1.1:53";
+
+          extraDomainNames = [
+            "*.${domain}"
+          ];
 
           # mihomo intercepts DNS queries, including queries to authoritative servers.
           extraLegoFlags = [
