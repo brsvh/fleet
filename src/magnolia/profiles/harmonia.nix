@@ -24,7 +24,7 @@
 
     nginx = {
       virtualHosts = {
-        ${config.networking.fqdn} = {
+        "cache.${config.networking.fqdn}" = {
           locations = {
             "/" = {
               extraConfig = ''
