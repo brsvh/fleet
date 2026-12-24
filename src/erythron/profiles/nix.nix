@@ -10,7 +10,7 @@
   nix = {
     settings = {
       substituters = [
-        "https://magnolia.tail.bingshan.org?priority=30"
+        "https://cache.magnolia.tail.bingshan.org?priority=30"
       ];
 
       trusted-public-keys = [

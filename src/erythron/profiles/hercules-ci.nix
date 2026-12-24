@@ -62,7 +62,7 @@ in
 
         nixSettings = {
           cores = "4";
-          extra-substituters = "https://magnolia.tail.bingshan.org?priority=30";
+          extra-substituters = "https://cache.magnolia.tail.bingshan.org?priority=30";
           extra-trusted-public-keys = publicKey;
           max-jobs = "2";
         };
