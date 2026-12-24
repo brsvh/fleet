@@ -360,11 +360,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798106085,
-        "narHash": "sha256-Mh3F8LRFZPGCHsMj92ChggEBXdJLRAmZ/CJAT+IQOAM=",
+        "lastModified": 1798108542,
+        "narHash": "sha256-xJUOGiZUMeymdrGKbY1jMI6zhFMizfhPlrRojHQNLx4=",
         "ref": "main",
-        "rev": "bfd897a8f3c747d33aefe2a3e4b2ac558aca905b",
-        "revCount": 6,
+        "rev": "6b1e16a84ed9f3c912636a6c7301697ffecd59d6",
+        "revCount": 7,
         "type": "git",
         "url": "https://github.com/brsvh/emacs-use-package-keymap.git"
       },
