@@ -53,6 +53,15 @@
 
         dns = {
           base_domain = "tail.bingshan.org";
+
+          extra_records = [
+            {
+              name = "cache.magnolia.tail.bingshan.org";
+              type = "A";
+              value = "100.64.0.2";
+            }
+          ];
+
           magic_dns = true;
           override_local_dns = false;
         };
