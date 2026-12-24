@@ -34,7 +34,6 @@
   (require 'use-package)
   (require 'use-package-keymap))
 
-
 
 
 ;;
@@ -65,7 +64,6 @@
 
 (use-package use-package-keymap
   :autoload (use-package-keymap--autoload))
-
 
 
 
@@ -181,7 +179,6 @@
                               :tab-line-width 4
                               :tab-width 4)))
 
-
 
 
 ;;
@@ -201,7 +198,6 @@
   :demand t
   :no-require t)
 
-
 
 
 ;;
@@ -212,7 +208,6 @@
   :custom
   ;; Require explicit confirmation before terminating Emacs.
   (confirm-kill-emacs #'yes-or-no-p))
-
 
 
 
@@ -244,7 +239,6 @@
 
   ;; Display the current Line number.
   (bs-first-buffer-hook . line-number-mode))
-
 
 
 
@@ -451,7 +445,6 @@
                "*Embark Collect Completions*" t)
   (add-to-list 'winner-boring-buffers "*Embark Collect Live*" t))
 
-
 
 
 ;;
@@ -463,7 +456,6 @@
   ;; Only show available commands in current mode.
   (read-extended-command-predicate
    #'command-completion-default-include-p))
-
 
 
 
@@ -508,7 +500,6 @@
                  (slot . 0)
                  (window-height . 0.35))))
 
-
 
 
 ;;
@@ -530,7 +521,6 @@
     ;; Contract the active region back through previous `expreg'
     ;; expansion steps.
     ("C-M-=" . expreg-contract)))
-
 
 
 
@@ -567,7 +557,6 @@
   ;; Sync kill ring to the system clipboard.
   (save-interprogram-paste-before-kill t))
 
-
 
 
 ;;
@@ -586,7 +575,6 @@
   ( :map global-map
     ;; Replace default bookmark list command with `consult-bookmark'.
     ([remap bookmark-bmenu-list] . consult-bookmark)))
-
 
 
 
@@ -700,7 +688,6 @@
     ;; highlighting becomes active.
     (add-hook 'whitespace-mode-hook follow-fill-column)))
 
-
 
 
 ;;
@@ -729,7 +716,6 @@
 
   :demand t
   :no-require t)
-
 
 
 
@@ -777,7 +763,6 @@
   ;; `ispell'.
   (bs-first-buffer-hook . global-jinx-mode))
 
-
 
 
 ;;
@@ -790,7 +775,6 @@
     :package kmacro
     ;; Select and run a recorded macro with \\`C-x C-k m'.
     ("m" . consult-kmacro)))
-
 
 
 
@@ -1048,7 +1032,6 @@
 
   :demand t)
 
-
 
 
 ;;
@@ -1119,7 +1102,6 @@
   ;;  bar/mumble/name quux/mumble/name
   (uniquify-buffer-name-style 'forward))
 
-
 
 
 ;;
@@ -1178,7 +1160,6 @@
   ;; frames are visible, supporting quick window selection during
   ;; interactive work.
   (bs-first-ui-hook . winum-mode))
-
 
 
 
@@ -1259,7 +1240,6 @@
   ;; Receive mouse clicks and wheel events in terminal frames.
   (after-init-hook . xterm-mouse-mode))
 
-
 
 
 ;;
@@ -1313,7 +1293,6 @@
   :demand t
   :no-require t)
 
-
 
 
 ;;
@@ -1324,7 +1303,6 @@
   :hook
   ;; Guess major mode when saving the buffer.
   (after-save-hook . bs/guess-file-major-mode))
-
 
 
 
@@ -1349,7 +1327,6 @@
 
   :demand t
   :no-require t)
-
 
 
 
@@ -1411,7 +1388,6 @@
   ;; buffers.
   (text-mode-hook . (lambda ()
                       (setq-local fill-column 80))))
-
 
 
 
@@ -1484,7 +1460,6 @@
                              :background bg
                              :extend t))))))
 
-
 
 
 ;;
@@ -1527,7 +1502,6 @@
   ;; `markdown-ts-mode' buffers.
   (markdown-ts-mode-hook . (lambda ()
                              (setq-local fill-column 80))))
-
 
 
 
@@ -1576,7 +1550,6 @@
   ;; buffers.  Hard wrapping is inherited from `text-mode-hook'.
   (org-mode-hook . (lambda ()
                      (setq-local fill-column 80))))
-
 
 
 
@@ -1920,7 +1893,6 @@
   ;; as part of normal editing rather than discovered later.
   (prog-mode-hook . whitespace-mode))
 
-
 
 
 ;;
@@ -1952,7 +1924,6 @@
   ;; would normally activate them.
   (add-to-list 'major-mode-remap-alist '(c-mode . c-ts-mode) t)
   (add-to-list 'major-mode-remap-alist '(c++-mode . c++-ts-mode) t))
-
 
 
 
@@ -2009,7 +1980,6 @@
   (sly-mrepl-history-file-name
    (bs-path* bs-state-directory "sly/mrepl-history.el")))
 
-
 
 
 ;;
@@ -2046,7 +2016,6 @@
    .
    quiver-elisp-setup))
 
-
 
 
 ;;
@@ -2082,7 +2051,6 @@
   ;; Recognize Cabal and Stack workspace roots outside VC repos.
   (dolist (marker '("cabal.project" "stack.yaml"))
     (add-to-list 'project-vc-extra-root-markers marker t)))
-
 
 
 
@@ -2149,7 +2117,6 @@
 
   :demand t)
 
-
 
 
 ;;
@@ -2187,7 +2154,6 @@
 (use-package json-ts-mode
   :commands (json-ts-mode))
 
-
 
 
 ;;
@@ -2221,7 +2187,6 @@
   ;; Recognize Lean 4 Lake and toolchain roots outside VC repos.
   (dolist (marker '("lean-toolchain" "lakefile.toml" "lakefile.lean"))
     (add-to-list 'project-vc-extra-root-markers marker t)))
-
 
 
 
@@ -2302,7 +2267,6 @@
 
   :demand t)
 
-
 
 
 ;;
@@ -2369,7 +2333,6 @@
 
   :demand t)
 
-
 
 
 ;;
@@ -2400,7 +2363,6 @@
   :mode
   ;; Associate Rust source files with `rust-ts-mode'.
   ("\\.rs\\'" . rust-ts-mode))
-
 
 
 
@@ -2469,7 +2431,6 @@
   ;; Associate R6RS Scheme program files with `scheme-mode'.
   ("\\.sps\\'" . scheme-mode))
 
-
 
 
 ;;
@@ -2509,7 +2470,6 @@
 
   :demand t)
 
-
 
 
 ;;
@@ -2537,7 +2497,6 @@
   :mode
   ;; Associate TOML configuration files with `toml-ts-mode'.
   ("\\.toml\\'" . toml-ts-mode))
-
 
 
 
@@ -2606,7 +2565,6 @@
   ("\\.[cm]?ts\\'" . typescript-ts-mode)
   ("\\.tsx\\'" . tsx-ts-mode))
 
-
 
 
 ;;
@@ -2662,7 +2620,6 @@
 
   :demand t
   :no-require t)
-
 
 
 
@@ -2989,7 +2946,6 @@
   ;; being overlooked among substantive code changes.
   (magit-diff-mode-hook . whitespace-mode))
 
-
 
 
 ;;
@@ -3005,7 +2961,6 @@
 
   ;; Save changed abbreviations without prompting when Emacs exits.
   (save-abbrevs 'silently))
-
 
 
 
@@ -3075,7 +3030,6 @@
   ;; icons as pre-attentive cues, helping identify file types and
   ;; roles without reading full filenames.
   (dired-mode-hook . nerd-icons-dired-mode))
-
 
 
 
@@ -3149,7 +3103,6 @@
   ;; Keep remote synchronization independent from event capture.
   (khalel-run-vdirsyncer-after-capture nil))
 
-
 
 
 ;;
@@ -3184,7 +3137,6 @@
    (lambda ()
      (when (message-mail-p)
        (mml-secure-message-sign-pgpmime)))))
-
 
 
 
@@ -3228,7 +3180,6 @@
               "\\(?:[回答][复復覆]\\|回[应應]\\|回信\\|"
               "[应應]答\\|[响響][应應]\\)")
      "不在[办辦]公室")))
-
 
 
 
@@ -3604,7 +3555,6 @@
     ;; Delete the Article window without exiting its Summary group.
     ("q" . delete-window)))
 
-
 
 
 ;;
@@ -3615,7 +3565,6 @@
   :custom
   ;; Trust content beneath the user's home directory.
   (trusted-content '("~/")))
-
 
 
 
@@ -3631,7 +3580,6 @@
   ;; instead of placing them under `user-emacs-directory'.
   (nsm-settings-file
    (bs-path bs-state-directory "network-security.eld")))
-
 
 
 
@@ -3762,7 +3710,6 @@
              (pdf-view-dark-minor-mode argument)
              (pdf-view-midnight-minor-mode argument))))))))
 
-
 
 
 ;;
@@ -3867,7 +3814,6 @@
   ;; Export $EDITOR/$VISUAL for `term-mode' sessions.
   (term-mode-hook . with-editor-export-editor))
 
-
 
 
 ;;
@@ -3882,7 +3828,6 @@
   ;; for subsequent emacsclient connections.
   (bs-after-startup-early-hook . bs/server-start))
 
-
 
 
 ;;
@@ -3895,7 +3840,6 @@
     :package nil
     ;; Print the active region or buffer to a paginated PDF.
     ("p" . bs-htmlize-print-pdf)))
-
 
 
 
@@ -3912,7 +3856,6 @@
 
     ;; Sort lines in natural (version-aware) order.
     ("v" . bs-sort-lines-natural)))
-
 
 
 
@@ -3932,7 +3875,6 @@
 (use-package picture
   :commands (picture-mode))
 
-
 
 
 ;;
@@ -3946,7 +3888,6 @@
     ;; Visit a file without character-code conversion and edit its raw
     ;; bytes in hexadecimal form.
     ("h" . hexl-find-file)))
-
 
 
 
@@ -3980,7 +3921,6 @@
   ;; positions.
   :demand t)
 
-
 
 
 ;;
@@ -4008,7 +3948,6 @@
   ;; Display recursive edit depth in the mode line once the UI is
   ;; ready.
   (bs-first-ui-hook . recursion-indicator-mode))
-
 
 
 
@@ -4043,7 +3982,6 @@
   :custom
   ;; Keep URL response caches under our cache directory.
   (url-cache-directory (bs-path bs-cache-directory "url/")))
-
 
 
 
@@ -4126,7 +4064,6 @@
     :remove ("<games>"
              "<separator-games>")))
 
-
 
 
 ;;
@@ -4146,7 +4083,6 @@
   (package-archive-priorities '(("gnu" . 30)
                                 ("nongnu" . 20)
                                 ("melpa" . 10))))
-
 
 
 
@@ -4319,13 +4255,11 @@
                   display-buffer-below-selected)
                  (window-height . 0.35))))
 
-
 
 
 ;;
 ;; Quitting and Aborting (info "(emacs) Quitting")
 ;;
-
 
 
 
@@ -4380,7 +4314,6 @@
 
 (use-package magit-extras
   :commands (magit-generate-changelog))
-
 
 
 
@@ -4461,7 +4394,6 @@
    .
    TeX-revert-document-buffer))
 
-
 
 
 ;;
@@ -4476,7 +4408,6 @@
   (setq copyright-names-regexp
         (regexp-quote
          (format "%s <%s>" user-full-name user-mail-address))))
-
 
 
 
@@ -4512,7 +4443,6 @@
   :custom
   ;; Save PDFs downloaded via `biblio' into the synced papers folder.
   (biblio-download-directory (bs-path* "~/doc/papers/")))
-
 
 
 
@@ -4583,7 +4513,6 @@
   (citar-embark-mode +1)
 
   :demand t)
-
 
 
 
@@ -4705,7 +4634,6 @@
            bs-contacts-ignored-display-name-regexp
            "\\|\\`gitlab\\'"))))
 
-
 
 
 ;;
@@ -4742,7 +4670,6 @@
              debbugs-org-patches
              debbugs-org-search
              debbugs-org-tagged))
-
 
 
 
@@ -4949,7 +4876,6 @@
     ;; argument selects another date.
     ("j" . denote-journal-new-or-existing-entry)))
 
-
 
 
 ;;
@@ -4993,7 +4919,6 @@
   ;; an external pinentry program.  This allows password input
   ;; directly in the mini-buffer.
   (epg-pinentry-mode 'loopback))
-
 
 
 
@@ -5259,7 +5184,6 @@
     ;; Retain access to `org-ctrl-c-ctrl-c' after taking over its
     ;; usual binding for prompt submission.
     ("C-c C-M-c" . org-ctrl-c-ctrl-c)))
-
 
 
 
@@ -5539,7 +5463,6 @@
   ;; Configure existing and future buffers after the native view
   ;; loads.
   (tessera-mu4e-mode +1))
-
 
 
 
@@ -6394,7 +6317,6 @@
 
   :demand t)
 
-
 
 
 ;;
@@ -6422,7 +6344,6 @@
   (transient-values-file  (bs-path bs-state-directory
                                    "transient"
                                    "values.el")))
-
 
 
 
@@ -6454,7 +6375,6 @@
   ;; `:custom' entry and write to `user-emacs-directory'.
   (setq tramp-persistency-file-name
         (bs-path* bs-state-directory "tramp/connections.el")))
-
 
 
 
