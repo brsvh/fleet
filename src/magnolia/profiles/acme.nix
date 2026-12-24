@@ -21,8 +21,9 @@ in
           };
 
           dnsProvider = "cloudflare";
-          # Validate public DNS instead of a Tailnet's split DNS zone.
-          dnsResolver = "1.1.1.1:53";
+          # Use OpenDNS on port 5353 so mihomo's port-53 dns-hijack does not route
+          # Tailscale FQDN SOA lookups to MagicDNS (which returns NOTIMP/SERVFAIL).
+          dnsResolver = "208.67.222.222:5353";
 
           extraDomainNames = [
             "*.${domain}"
