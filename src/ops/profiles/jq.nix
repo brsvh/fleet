@@ -4,6 +4,6 @@
 }:
 {
   imports = [
-    home.profiles.trivial-tools
+    home.profiles.jq
   ];
 }
