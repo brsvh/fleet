@@ -13,8 +13,11 @@ in
     packages = with pkgs; [
       comma
       nix-du
+      nix-output-monitor
       nix-prefetch-scripts
       nix-tree
+      nixpkgs-review
+      nvd
     ];
   };
 
