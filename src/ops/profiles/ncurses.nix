@@ -4,6 +4,6 @@
 }:
 {
   imports = [
-    home.profiles.essentials
+    home.profiles.ncurses
   ];
 }
