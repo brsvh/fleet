@@ -4,7 +4,7 @@
 }:
 {
   imports = [
-    home.profiles.trivial-tools
+    home.profiles.btop
   ];
 
   programs = {
