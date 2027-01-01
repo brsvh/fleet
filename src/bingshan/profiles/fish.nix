@@ -1,4 +1,5 @@
 {
+  config,
   home,
   lib,
   pkgs,
@@ -6,10 +7,14 @@
 }:
 let
   inherit (lib)
+    escapeShellArg
+    mkIf
+    optionalString
     removePrefix
     ;
 
   inherit (pkgs)
+    runCommand
     writeText
     ;
 
@@ -154,6 +159,51 @@ let
     fish_pager_color_selected_description --italics
     fish_pager_color_selected_prefix --bold --underline
   '';
+
+  starshipBaseConfig =
+    config.home.file.${config.programs.starship.configPath}.source;
+
+  starshipDarkPath = "${config.xdg.configHome}/starship-modus-vivendi.toml";
+  starshipEnabled = config.programs.starship.enable;
+  starshipLightPath = "${config.xdg.configHome}/starship-modus-operandi.toml";
+  starshipUnknownPath =
+    config.programs.starship.configPath;
+
+  mkStarshipConfig =
+    name: paletteName:
+    runCommand "starship-${name}.toml" { } ''
+      printf 'palette = "%s"\n' ${escapeShellArg paletteName} > "$out"
+      cat ${starshipBaseConfig} >> "$out"
+    '';
+
+  # Override Starship's built-in ANSI names so every module follows Modus,
+  # keeping foreground-only black/white styles legible on each background.
+  mkStarshipPalette = isDark: palette: {
+    black =
+      if isDark then
+        palette.fg-dim
+      else
+        palette.fg-main;
+    blue = palette.blue;
+    bright-black = palette.fg-dim;
+    bright-blue = palette.blue-warmer;
+    bright-cyan = palette.cyan-cooler;
+    bright-green = palette.green-cooler;
+    bright-purple = palette.magenta-cooler;
+    bright-red = palette.red-warmer;
+    bright-white = palette.fg-main;
+    bright-yellow = palette.yellow-warmer;
+    cyan = palette.cyan;
+    green = palette.green;
+    purple = palette.magenta;
+    red = palette.red;
+    white =
+      if isDark then
+        palette.fg-main
+      else
+        palette.fg-dim;
+    yellow = palette.yellow;
+  };
 in
 {
   imports = [
@@ -173,6 +223,31 @@ in
       };
 
       functions = {
+        __modus_sync_starship = {
+          body = ''
+            set -l mode $fish_terminal_color_theme
+            if set -q __modus_theme_override[1]
+              set mode $__modus_theme_override
+            end
+
+            switch "$mode"
+              case light
+                set -gx STARSHIP_CONFIG ${escapeShellArg starshipLightPath}
+              case dark
+                set -gx STARSHIP_CONFIG ${escapeShellArg starshipDarkPath}
+              case '*'
+                set -gx STARSHIP_CONFIG ${escapeShellArg starshipUnknownPath}
+            end
+
+            if status is-interactive; and set -q argv[1]; and test "$argv[1]" = VARIABLE
+              commandline -f repaint 2>/dev/null
+            end
+          '';
+
+          description = "Sync Starship config with the active Modus color theme";
+          onVariable = "fish_terminal_color_theme";
+        };
+
         modus-theme = {
           body = ''
             set -l mode $argv[1]
@@ -183,6 +258,9 @@ in
               end
 
               echo "mode: $current (terminal: $fish_terminal_color_theme)"
+              if set -q STARSHIP_CONFIG
+                echo "starship: $STARSHIP_CONFIG"
+              end
               return 0
             end
 
@@ -209,15 +287,18 @@ in
                 echo "Usage: modus-theme [auto|light|dark|toggle]" >&2
                 return 1
             end
+
+            ${optionalString starshipEnabled "__modus_sync_starship"}
           '';
 
-          description = "Switch Fish between Modus Operandi and Modus Vivendi";
+          description = "Switch Fish and Starship between Modus Operandi and Modus Vivendi";
         };
       };
 
       interactiveShellInit = ''
         set fish_greeting
         fish_config theme choose modus
+        ${optionalString starshipEnabled "__modus_sync_starship"}
       '';
     };
 
@@ -225,6 +306,70 @@ in
       presets = [
         "plain-text-symbols"
       ];
+
+      settings = {
+        # Replace hardcoded 256-color and hex defaults with palette colors.
+        c = {
+          style = "bold bright-blue";
+        };
+
+        cpp = {
+          style = "bold bright-blue";
+        };
+
+        gleam = {
+          style = "bold purple";
+        };
+
+        haxe = {
+          style = "bold bright-yellow";
+        };
+
+        mojo = {
+          style = "bold bright-red";
+        };
+
+        package = {
+          style = "bold bright-yellow";
+        };
+
+        palettes = {
+          modus_operandi = mkStarshipPalette false palettes.light;
+          modus_vivendi = mkStarshipPalette true palettes.dark;
+        };
+
+        perl = {
+          style = "bold bright-blue";
+        };
+
+        php = {
+          style = "bold bright-purple";
+        };
+
+        pulumi = {
+          style = "bold purple";
+        };
+
+        quarto = {
+          style = "bold bright-blue";
+        };
+
+        raku = {
+          style = "bold bright-blue";
+        };
+
+        swift = {
+          style = "bold bright-red";
+        };
+
+        terraform = {
+          style = "bold bright-purple";
+        };
+
+        typst = {
+          style = "bold cyan";
+        };
+      };
     };
   };
 
@@ -233,6 +378,18 @@ in
       "fish/themes/modus.theme" = {
         source = fishTheme;
       };
+
+      "starship-modus-operandi.toml" =
+        mkIf starshipEnabled
+          {
+            source = mkStarshipConfig "modus-operandi" "modus_operandi";
+          };
+
+      "starship-modus-vivendi.toml" =
+        mkIf starshipEnabled
+          {
+            source = mkStarshipConfig "modus-vivendi" "modus_vivendi";
+          };
     };
   };
 }
