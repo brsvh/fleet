@@ -1,6 +1,6 @@
 ;;; gnus-init.el --- Gnus configuration -*- lexical-binding: t; -*-
 
-;; Copyright (C) 2026 Bingshan Chang <chang@bingshan.org>
+;; Copyright (C) 2026-2027 Bingshan Chang <chang@bingshan.org>
 
 ;; This file is not part of GNU Emacs.
 
