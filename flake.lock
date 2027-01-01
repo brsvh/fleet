@@ -53,11 +53,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797560020,
-        "narHash": "sha256-bwdis2fkzPgctxz0OWOyi6kXcL1wcOclG/InMB4YCjA=",
+        "lastModified": 1797908382,
+        "narHash": "sha256-2r4WgW+4h6nrx/YS0+I+TJlens75rg+5fjPCqEdd2VM=",
         "ref": "main",
-        "rev": "e6b018c5b5b3f30b61fdfb0f5278ecccad9ff9c1",
-        "revCount": 1305,
+        "rev": "912af5ad42c0c9d7fb7576ea2cb2f4262d8db0c6",
+        "revCount": 1309,
         "type": "git",
         "url": "https://github.com/brsvh/chinese-fonts-overlay.git"
       },
@@ -69,16 +69,16 @@
     },
     "crane": {
       "locked": {
-        "lastModified": 1787326676,
-        "narHash": "sha256-lWhBbBvC05/xwivKBBiM2YNizpmgqCgyOIzomvRuwxs=",
-        "ref": "refs/tags/v0.24.0",
-        "rev": "692f7e9ef2ece8125b466f66f2af532b3edaed0d",
-        "revCount": 891,
+        "lastModified": 1798606803,
+        "narHash": "sha256-r7jU7z5o2wDXeO22PmBfFRp/z1HHUij20sVSKat+RNI=",
+        "ref": "refs/tags/v0.25.0",
+        "rev": "4686550ff7a79ed02bde8837276354f25a9a88fd",
+        "revCount": 920,
         "type": "git",
         "url": "https://github.com/ipetkov/crane.git"
       },
       "original": {
-        "ref": "refs/tags/v0.24.0",
+        "ref": "refs/tags/v0.25.0",
         "type": "git",
         "url": "https://github.com/ipetkov/crane.git"
       }
@@ -96,11 +96,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797272072,
-        "narHash": "sha256-KFW8PbTm27l0LlIF98I5TprjrFcnWW5trr3DjbMG04U=",
+        "lastModified": 1798042246,
+        "narHash": "sha256-kGDkmMIvKt7Kiq3tzIa+iHVVG2SPH+6tNcbm57sp65U=",
         "ref": "master",
-        "rev": "0dda8bf218e333833cb7490fab343f86c5e26237",
-        "revCount": 438,
+        "rev": "0ce0cab976b2b9fad4ebbe21d366300830f4a67a",
+        "revCount": 445,
         "type": "git",
         "url": "https://github.com/serokell/deploy-rs.git"
       },
@@ -138,11 +138,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797487853,
-        "narHash": "sha256-VIwO+hqaTPucB9gInsZNw3VCpLr+irPc+nq6IVZhpAc=",
+        "lastModified": 1798698284,
+        "narHash": "sha256-QAeC6HlmUwsCD/99BMtaN+iAP7cKx+dgJThEjwyKbn0=",
         "ref": "master",
-        "rev": "a4a30114d91417e1cb2e211418eb8a952cbfd760",
-        "revCount": 1431,
+        "rev": "8eca3aab851775a085ffac33064f23d25af1ae5d",
+        "revCount": 1438,
         "type": "git",
         "url": "https://github.com/nix-community/disko.git"
       },
@@ -288,11 +288,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797711270,
-        "narHash": "sha256-xD6cdudoaX53yrIYgbgSTBwBDV7WqZiXShNsD+SB84w=",
+        "lastModified": 1798784533,
+        "narHash": "sha256-4TV4eW09cz100y1blYYLSx61ekI+bMxKq+OcAv4IImE=",
         "ref": "master",
-        "rev": "dbd280c1f639d39238d3c106952f1ba098c0f133",
-        "revCount": 20575,
+        "rev": "160bef5c5ff555d90ef1354b6559007baa29ab0e",
+        "revCount": 20663,
         "type": "git",
         "url": "https://github.com/nix-community/emacs-overlay.git"
       },
@@ -488,11 +488,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797701612,
-        "narHash": "sha256-vsrt3LMW0FZYh1oYJD2IWq3IHsS3ec9Js1DhaBrWd3U=",
+        "lastModified": 1798734104,
+        "narHash": "sha256-EBfOTNraBMMW7TN1BMB571D4r5aC3E7eRLOfl+CaSck=",
         "ref": "master",
-        "rev": "3c830b3ed879d0919da958ec9f3e30ab54e736bc",
-        "revCount": 7706,
+        "rev": "74d075d0d6b249101f52b7c9c2ad9f3967442931",
+        "revCount": 7746,
         "type": "git",
         "url": "https://github.com/nix-community/home-manager.git"
       },
@@ -525,11 +525,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798073801,
-        "narHash": "sha256-qwW9+hrKwXTVQ5znLPnQOJAEtCRZGuqW2x312quZNVw=",
+        "lastModified": 1798806023,
+        "narHash": "sha256-BHwVx+UOX1zs71b14ep0/KN2vpcqmxXeeY4FTYYBZNk=",
         "ref": "main",
-        "rev": "7e2b2e05c99ca87625fbcc149d00157c71d89c66",
-        "revCount": 266,
+        "rev": "2ec48a6caee04de69a36ce8054239d245fac4d16",
+        "revCount": 272,
         "type": "git",
         "url": "https://github.com/brsvh/infix.git"
       },
@@ -585,11 +585,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797710761,
-        "narHash": "sha256-BrXQ2FGdV7NY1PkgvtBabRPD5+Nxo2C8Pa3YwImvPP4=",
+        "lastModified": 1798803731,
+        "narHash": "sha256-CKz3kzj8WNzI2DbYDflzNmCbX1SFokHn3ujGOr9nGwM=",
         "ref": "main",
-        "rev": "bffe9d97d5825d59e78875d155fd6aafde33e3c3",
-        "revCount": 27302,
+        "rev": "2bd82d0c89bce52adde38a163e01d2baac0ce6d1",
+        "revCount": 28685,
         "type": "git",
         "url": "https://github.com/numtide/llm-agents.nix"
       },
@@ -615,11 +615,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797329387,
-        "narHash": "sha256-xglR47pRp9R/ormRR/oD46R1bPB1539GIGq5S1B/ny8=",
+        "lastModified": 1797770596,
+        "narHash": "sha256-vx6h6AL+yeLF5yiF4DpkLCwEpoArmwFRwgGqGh6bOv0=",
         "ref": "main",
-        "rev": "8c298cd0d6885afa04864415143ffd421d069e07",
-        "revCount": 1124,
+        "rev": "770994b3ff181488c9c5ce5693f584c311531eef",
+        "revCount": 1128,
         "type": "git",
         "url": "https://gitlab.com/simple-nixos-mailserver/nixos-mailserver.git"
       },
@@ -723,11 +723,11 @@
     },
     "nixos": {
       "locked": {
-        "lastModified": 1797460341,
-        "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
+        "lastModified": 1798585937,
+        "narHash": "sha256-cFFBlN1oB3vUYCTO5xXnLITRXejvLt/Nu7qx63hJFRs=",
         "ref": "nixos-unstable",
-        "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
-        "revCount": 1143916,
+        "rev": "0a961f2ba865a8881a7689536f72d7a37a9b0c9b",
+        "revCount": 1155246,
         "type": "git",
         "url": "https://github.com/NixOS/nixpkgs.git"
       },
@@ -813,11 +813,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797666009,
-        "narHash": "sha256-gPhZtT84P9Pfr4iiGoQPn3jgxgXrdl/mejqc9wBjgiU=",
+        "lastModified": 1798795950,
+        "narHash": "sha256-OpOk2dqaEnvuQvfkliyimpQR9G92/fgjDtetSJdUW6M=",
         "ref": "master",
-        "rev": "de366177c8e99842f0abb5cc74fcff8dadda5e9e",
-        "revCount": 2401,
+        "rev": "102d365c8b4fbe728b5d5342f0bcc4921334281e",
+        "revCount": 2415,
         "type": "git",
         "url": "https://github.com/oxalica/rust-overlay.git"
       },
@@ -834,11 +834,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796436265,
-        "narHash": "sha256-FvrkC+tXHYwaAMUzBfKDwbQIvxBHfwhRmUEOt8Tr8gc=",
+        "lastModified": 1796704025,
+        "narHash": "sha256-aE8NIdGrZ/b9c6htSyYU7kl9tEXyLayCduCYMewX1Yw=",
         "ref": "master",
-        "rev": "c60841d57ffe90c58b845298e873b63cca15afdd",
-        "revCount": 1279,
+        "rev": "031cadb3ecf121a36c6808fd920bc7475e4215e7",
+        "revCount": 1280,
         "type": "git",
         "url": "https://github.com/Mic92/sops-nix.git"
       },
@@ -898,11 +898,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796678579,
-        "narHash": "sha256-2Q/NnIZQfZPvRPTXRUA0+3CCPJ8MvgqtYmSM3Q+wz0s=",
+        "lastModified": 1798583734,
+        "narHash": "sha256-/fq1kkwCDiBaVTppsQ7Ql3ksjweIrF8PG2Phs+OlS7c=",
         "ref": "main",
-        "rev": "a6b1779a5e91ce6f4533c1dba3317c5f2d71510a",
-        "revCount": 701,
+        "rev": "92832c14a6cf82a569141f2b3399acf114c16d33",
+        "revCount": 703,
         "type": "git",
         "url": "https://github.com/numtide/treefmt-nix.git"
       },
